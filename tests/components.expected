@@ -1,0 +1,146 @@
+--- button
+┌──┐
+│OK│
+└──┘
+button true false 1 OK
+--- button, new label, ascii
+[Go]
+--- button with a transform
+> T <
+--- checkbox
+☐ remember me
+false true true ["changed"]
+--- checkbox cleared
+☐ remember me
+--- input, empty
+your name
+ada 3 true ad true ["changed", "changed", "changed", "changed", "changed", "enter"]
+aXd 2
+--- input as a password
+••••••
+secret 6
+--- menu
+> apple
+  pear
+  plum
+true 1 true 2 false 2 true ["changed", "changed", "enter"]
+["only"] 0
+--- menu, horizontal
+a b c
+--- menu with a transform
+  x
+> y <
+--- menu with prefix, infix, postfix
+[a|b]
+─╶───
+--- radiobox
+○ small
+◉ medium
+○ large
+2
+--- toggle
+on│off
+1
+--- dropdown, closed
+╭──────────╮
+│→ green   │
+╰──────────╯
+--- dropdown, open
+╭──────────╮
+│↓ green   │
+├──────────┤
+│○ red     │
+│◉ green   │
+╰──────────╯
+true 1
+--- slider
+██████
+50 true 60 true true 40
+float 0.25
+--- vertical container
+name
+☐ agree
+┌──────────┐
+│ok        │
+└──────────┘
+1 0 true false true
+true 1 true true true
+2 true true 2
+0 true 1 -1
+true
+--- tab, page 0
+[counter]
+--- tab, page 1
+┌───────────┐
+│second page│
+└───────────┘
+Tui.Component.setSelected: index 5 out of range (2 choices)
+--- renderer around a child
+┌──────┐
+│static│
+└──────┘
+true true ["q caught"]
+--- collapsible, closed
+▶ details
+--- collapsible, open
+▼ details
+hidden text
+true false
+--- maybe, shown
+┌─────────┐
+│sometimes│
+└─────────┘
+--- modal, hidden
+
+
+   the page behind
+
+
+--- modal, shown
+
+       ┌─────┐
+   the │Sure?│hind
+       └─────┘
+
+--- resizableSplit
+L    │R
+     │
+2
+--- resizableSplit, moved
+L │R
+  │
+--- floatingWindow
+
+  ╭win───────╮
+  │inside    │
+  │          │
+  ╰──────────╯
+
+10 win
+true ["hover true"]
+false ["hover true", "hover false"]
+true true
+--- custom
+[counter]
+true true false ["q caught"]
+["q caught", "anim 0.5"] 0
+1 button false
+0 0
+a true
+ArrowUp false false true false é true CtrlC F5
+Mouse true 3 4 right released true false
+0.0 5.0 10.0 10.0 10.0
+0.25 0.25 1.0 31
+true
+Tui.button: unknown style 'shiny', use "simple", "ascii", "border" or "animated"
+Tui.button: unknown option "colour" (use style, background, foreground, backgroundActive, foregroundActive, foregroundColors, backgroundColors, transform)
+Tui.input: option "onChange" must be a function
+Tui.vertical: argument 1 'children' must be list[Component], got list
+Tui.slider: min must be less than max
+Tui.Component.text: only for a component made by input; this one was made by button
+Tui.Component.checked: only for a component made by checkbox; this one keeps no value
+Tui.mouse: unknown button 'thumb'
+Tui.ease: unknown easing 'wobble'; Tui.easings() lists the names
+Tui.Animator: seconds must be greater than 0
+callback error reached the program: from a callback
+false

@@ -24,6 +24,13 @@ Tui.Table: expected an Element or a str, got int
 │▄⠈⠑⠒⠒⠒⠉▄▄▄▄▄▄▄▄▄▄▄▄▄│
 └────────────────────┘
 40 20 22 7 h @ true true true
+┌──────┐
+│▚▖    │
+│ ▝▚▖  │
+│   ▝▚▄│
+└──────┘
+10
+true true
  ┌──┐
  │AB│
  └──┘

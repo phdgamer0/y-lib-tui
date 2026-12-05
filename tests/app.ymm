@@ -1,0 +1,59 @@
+import Tui
+
+let app = Tui.App("fixed", 20, 3)
+let steps = []
+let count = 0
+
+define function bump(): {
+    count = count + 1
+    steps.append(f"click {count}")
+    if count === 2: {
+        app.exit()
+    }
+}
+
+let again = Tui.App("fixed", 20, 3)
+define function bumpAgain(): {
+    count = count + 1
+    again.exit()
+}
+
+define function later(): {
+    steps.append("posted ran")
+    app.postEvent("Return")
+    app.postEvent("Return")
+}
+
+define function boom(): {
+    throw ValueError("inside the loop")
+}
+
+define function main(): {
+    let button = Tui.button("press", bump)
+    println(app.isRunning())
+    app.trackMouse(false)
+    app.forceHandleCtrlC(true)
+    app.post(later)
+    app.loop(button)
+    println(steps, count, app.isRunning())
+
+    ~ runOnce, from the program's own loop
+    again.trackMouse(false)
+    let b2 = Tui.button("x", bumpAgain)
+    let alive = again.runOnce(b2)
+    again.postEvent("Return")
+    let rounds = 1
+    while again.runOnce(b2) and rounds < 50 do: {
+        rounds = rounds + 1
+    }
+    println(alive, count, rounds < 50)
+
+    ~ an error in a component's function ends the loop and reaches the program
+    let third = Tui.App("fixed", 20, 3)
+    third.trackMouse(false)
+    third.post(boom)
+    try: { third.loop(Tui.button("y", bump)) } catch ValueError as e do: { println("raised by loop:", e.message) }
+    try: { Tui.App("sideways") } catch Error as e do: { println(e.message) }
+    try: { Tui.App("fixed") } catch Error as e do: { println(e.message) }
+    Tui.exitApp()
+}

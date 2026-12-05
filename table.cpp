@@ -109,7 +109,21 @@ void registerTable(Module &m) {
 			throw ValueError("Tui.Canvas: width and height must be from 1 to 8000", a.line, a.col);
 		return new Canvas((int)a.i(0), (int)a.i(1));
 	});
-	m.fn("canvas", {{"canvas", "Canvas"}}, "Element", "The canvas, as it is now, as an element.", [](Args &a) { return wrapElement(canvas(*a.handle<Canvas>(0, *canvasClass))); });
+	m.fn("canvas", {{"canvas", "Canvas | function"}, {"width?", "int"}, {"height?", "int"}}, "Element", "A canvas as an element. Given a Canvas: as it is now. Given a function: draw(canvas) is called at every redraw with a blank Canvas of the room the element gets (or width x height dots), so the picture follows the size of the window.", [](Args &a) {
+		if (isInstanceOf(a.v(0), "Canvas"))
+			return wrapElement(canvas(*a.handle<Canvas>(0, *canvasClass)));
+		if (a.v(0).type != ValueType::FUNCTION && a.v(0).type != ValueType::NATIVE_FUNCTION)
+			throw TypeError("Tui.canvas: argument 1 must be a Canvas or a function", a.line, a.col);
+		if (a.has(1) != a.has(2) || (a.has(1) && (a.i(1) < 1 || a.i(2) < 1)))
+			throw ValueError("Tui.canvas: give both width and height (at least 1), or neither", a.line, a.col);
+		Value f = a.v(0);
+		auto draw = [f](Canvas &c) {
+			Value v = canvasClass->make(new Canvas(c.width(), c.height()));
+			safeCall(f, {v});
+			c = *static_cast<Canvas *>(canvasClass->handleOf(v, 0, 0)); // the function drew on its own copy
+		};
+		return wrapElement(a.has(1) ? canvas((int)a.i(1), (int)a.i(2), draw) : canvas(draw));
+	});
 	C.method("width", {}, "int", "Width in dots.", [](Args &a) { return Value::Int(a.handle<Canvas>()->width()); });
 	C.method("height", {}, "int", "Height in dots.", [](Args &a) { return Value::Int(a.handle<Canvas>()->height()); });
 	const Param STYLE{"style?", "Color | str | dict"};

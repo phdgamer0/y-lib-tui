@@ -1,0 +1,213 @@
+import Tui
+
+let clicks = 0
+let log = []
+let frames = 0
+
+define function clicked(): {
+    clicks = clicks + 1
+}
+define function changed(): {
+    log.append("changed")
+}
+define function entered(): {
+    log.append("enter")
+}
+define function fancy(state): {
+    if state["focused"]: {
+        return Tui.text("> " + state["label"] + " <")
+    }
+    return Tui.text("  " + state["label"])
+}
+define function show(title, component, width, height): {
+    println("--- " + title)
+    print(Tui.renderText(component.render(), width, height))
+}
+define function drawCounter(focused): {
+    frames = frames + 1
+    if focused: { return Tui.text("[counter]") }
+    return Tui.text(" counter ")
+}
+define function swallowQ(event): {
+    if event.key === "q": {
+        log.append("q caught")
+        return true
+    }
+    return false
+}
+define function hoverChanged(over): {
+    log.append(f"hover {over}")
+}
+define function failing(): {
+    throw ValueError("from a callback")
+}
+
+define function widgets(): {
+    let b = Tui.button("OK", clicked)
+    show("button", b, 0, 0)
+    println(b.kind(), b.onEvent("Return"), b.onEvent(Tui.key("x")), clicks, b.label())
+    b.setLabel("Yes")
+    show("button, new label, ascii", Tui.button("Go", clicked, {"style": "ascii"}), 0, 0)
+    show("button with a transform", Tui.button("T", clicked, {"transform": fancy}), 0, 0)
+
+    let c = Tui.checkbox("remember me", false, {"onChange": changed})
+    show("checkbox", c, 0, 0)
+    println(c.checked(), c.onEvent("Return"), c.checked(), log)
+    c.setChecked(false)
+    show("checkbox cleared", c, 0, 0)
+
+    let i = Tui.input("", "your name", {"onChange": changed, "onEnter": entered, "multiline": false})
+    show("input, empty", i, 16, 1)
+    i.onEvent("a")
+    i.onEvent("d")
+    i.onEvent("a")
+    println(i.text(), i.cursor(), i.onEvent("Backspace"), i.text(), i.onEvent("Return"), log)
+    i.onEvent("ArrowLeft")
+    i.onEvent("X")
+    println(i.text(), i.cursor())
+    i.setText("secret")
+    i.setPassword(true)
+    show("input as a password", i, 16, 1)
+    println(i.text(), i.cursor())
+
+    let m = Tui.menu(["apple", "pear", "plum"], 0, {"onChange": changed, "onEnter": entered})
+    show("menu", m, 0, 0)
+    log = []
+    println(m.onEvent("ArrowDown"), m.selected(), m.onEvent("ArrowDown"), m.selected(), m.onEvent("ArrowDown"), m.selected(), m.onEvent("Return"), log)
+    m.setSelected(0)
+    m.setEntries(["only"])
+    println(m.entries(), m.selected())
+    show("menu, horizontal", Tui.menu(["a", "b", "c"], 1, {"style": "horizontal"}), 0, 0)
+    show("menu with a transform", Tui.menu(["x", "y"], 1, {"transform": fancy}), 0, 0)
+    show("menu with prefix, infix, postfix", Tui.menu(["a", "b"], 0, {"style": "horizontal", "prefix": define lambda function(): { return Tui.text("[") }, "infix": define lambda function(): { return Tui.text("|") }, "postfix": define lambda function(): { return Tui.text("]") }, "foregroundColors": ["GrayDark", "White"], "underline": true}), 0, 0)
+
+    let r = Tui.radiobox(["small", "medium", "large"], 1)
+    show("radiobox", r, 0, 0)
+    r.onEvent("ArrowDown")
+    r.onEvent("Return")
+    println(r.selected())
+    let t = Tui.toggle(["on", "off"], 0)
+    show("toggle", t, 0, 0)
+    t.onEvent("ArrowRight")
+    println(t.selected())
+    let d = Tui.dropdown(["red", "green"], 1)
+    show("dropdown, closed", d, 12, 0)
+    d.setShown(true)
+    show("dropdown, open", d, 12, 0)
+    println(d.shown(), d.selected())
+
+    let s = Tui.slider(50, 0, 100, 10)
+    show("slider", s, 12, 1)
+    println(s.value(), s.onEvent("ArrowRight"), s.value(), s.onEvent("ArrowLeft"), s.onEvent("ArrowLeft"), s.value())
+    let fs = Tui.slider(0.5, 0.0, 1.0)
+    fs.onEvent("ArrowRight")
+    fs.setValue(0.25)
+    println(typeof(fs.value()), fs.value())
+}
+
+define function structure(): {
+    let name = Tui.input("", "name")
+    let agree = Tui.checkbox("agree", false)
+    let ok = Tui.button("ok", clicked)
+    let form = Tui.vertical([name, agree, ok])
+    show("vertical container", form, 12, 0)
+    println(form.childCount(), form.selected(), name.isFocused(), agree.isFocused(), form.isFocusable())
+    println(form.onEvent("ArrowDown"), form.selected(), agree.isFocused(), form.onEvent("Return"), agree.checked())
+    form.onEvent("Tab")
+    println(form.selected(), ok.isFocused(), form.onEvent("Return"), clicks)
+    name.takeFocus()
+    println(form.selected(), name.isFocused(), agree.index(), form.index())
+    form.setSelected(2)
+    println(ok.isActive())
+
+    let pages = Tui.tab([Tui.renderer(drawCounter), Tui.button("second page", clicked)], 0)
+    show("tab, page 0", pages, 0, 0)
+    pages.setSelected(1)
+    show("tab, page 1", pages, 0, 0)
+    try: { pages.setSelected(5) } catch Error as e do: { println(e.message) }
+
+    let framed = Tui.renderer(define lambda function(): { return Tui.text("static").border() }, Tui.button("inner", clicked))
+    show("renderer around a child", framed, 0, 0)
+    let caught = Tui.catchEvent(Tui.input("", ""), swallowQ)
+    log = []
+    println(caught.onEvent("q"), caught.onEvent("w"), log)
+    let col = Tui.collapsible("details", Tui.renderer(define lambda function(_f): { return Tui.text("hidden text") }), false)
+    show("collapsible, closed", col, 0, 0)
+    col.setShown(true)
+    show("collapsible, open", col, 0, 0)
+    let opt = Tui.maybe(Tui.button("sometimes", clicked), false)
+    println(Tui.renderText(opt.render()).strip() === "", opt.shown())
+    opt.setShown(true)
+    show("maybe, shown", opt, 0, 0)
+    let dlg = Tui.modal(Tui.renderer(define lambda function(_f): { return Tui.text("the page behind").center() }), Tui.renderer(define lambda function(_f): { return Tui.text("Sure?").border() }), false)
+    show("modal, hidden", dlg, 21, 5)
+    dlg.setShown(true)
+    show("modal, shown", dlg, 21, 5)
+    let split = Tui.resizableSplit(Tui.renderer(define lambda function(_f): { return Tui.text("L") }), Tui.renderer(define lambda function(_f): { return Tui.text("R") }), "left", 5)
+    show("resizableSplit", split, 12, 2)
+    split.setSplitSize(2)
+    println(split.splitSize())
+    show("resizableSplit, moved", split, 12, 2)
+    let win = Tui.floatingWindow(Tui.renderer(define lambda function(_f): { return Tui.text("inside") }), {"title": "win", "left": 2, "top": 1, "width": 12, "height": 4})
+    show("floatingWindow", Tui.stacked([win]), 18, 6)
+    win.setGeometry(0, 0, 10, 3)
+    println(win.geometry()["width"], win.label())
+    let hov = Tui.hoverable(Tui.button("hover me", clicked), hoverChanged)
+    let box = Tui.Box()
+    log = []
+    Tui.draw(hov.render().reflect(box), 20, 3)
+    hov.onEvent(Tui.mouse(1, 1, "none", "moved"))
+    println(hov.hovered(), log)
+    hov.onEvent(Tui.mouse(60, 20, "none", "moved"))
+    println(hov.hovered(), log)
+    let styledButton = Tui.button("s", clicked).styled("bold")
+    println(Tui.draw(styledButton.render()).cell(1, 1)["bold"], styledButton.kind() === "")
+}
+
+define function custom(): {
+    log = []
+    let state = {"n": 0}
+    let comp = Tui.custom({"render": drawCounter, "event": swallowQ, "animation": define lambda function(seconds): { log.append(f"anim {seconds}") }})
+    show("custom", comp, 0, 0)
+    println(comp.isFocusable(), comp.onEvent("q"), comp.onEvent("z"), log)
+    comp.animate(0.5)
+    println(log, comp.childCount())
+    comp.add(Tui.button("child", clicked))
+    println(comp.childCount(), comp.childAt(0).kind(), comp.activeChild() === None)
+    comp.detachAllChildren()
+    println(comp.childCount(), state["n"])
+
+    println(Tui.key("a").raw, length(Tui.key("ArrowUp").raw) > 1)
+    let e = Tui.key("ArrowUp")
+    println(e.key, e.isCharacter, e.isMouse, e.isKey("ArrowUp"), e.isKey("ArrowDown"), Tui.key("é").key, Tui.key("a").isCharacter, Tui.key("CtrlC").key, Tui.key("F5").key)
+    let mo = Tui.mouse(3, 4, "right", "released", true)
+    println(mo.key, mo.isMouse, mo.x, mo.y, mo.button, mo.motion, mo.shift, mo.control)
+    let an = Tui.Animator(0.0, 10.0, 2.0)
+    println(an.value(), an.advance(1.0), an.advance(1.0), an.advance(1.0), an.target())
+    println(Tui.ease("linear", 0.25), Tui.ease("quadraticIn", 0.5), Tui.ease("bounceOut", 1.0), length(Tui.easings()))
+}
+
+define function errors(): {
+    try: { Tui.key("NoSuchKey") } catch Error as e do: { println(e.message.startswith("Tui.key: unknown key 'NoSuchKey'")) }
+    try: { Tui.button("b", clicked, {"style": "shiny"}) } catch Error as e do: { println(e.message) }
+    try: { Tui.button("b", clicked, {"colour": "Red"}) } catch Error as e do: { println(e.message) }
+    try: { Tui.input("", "", {"onChange": 5}) } catch Error as e do: { println(e.message) }
+    try: { Tui.vertical([Tui.text("not a component")]) } catch Error as e do: { println(e.message) }
+    try: { Tui.slider(5, 10, 0) } catch Error as e do: { println(e.message) }
+    try: { Tui.button("b", clicked).text() } catch Error as e do: { println(e.message) }
+    try: { Tui.renderer(drawCounter).checked() } catch Error as e do: { println(e.message) }
+    try: { Tui.mouse(0, 0, "thumb") } catch Error as e do: { println(e.message) }
+    try: { Tui.ease("wobble", 0.5) } catch Error as e do: { println(e.message) }
+    try: { Tui.Animator(0.0, 1.0, 0.0) } catch Error as e do: { println(e.message) }
+    let bad = Tui.button("boom", failing)
+    try: { bad.onEvent("Return") } catch ValueError as e do: { println("callback error reached the program:", e.message) }
+    println(bad.onEvent("x"))
+}
+
+define function main(): {
+    Tui.setFallbackSize(80, 24)
+    widgets()
+    structure()
+    custom()
+    errors()
+}

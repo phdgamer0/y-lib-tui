@@ -15,7 +15,7 @@ FetchContent_MakeAvailable(ftxui)
 # y-- source tree to compile against; yenv passes its installed toolchain
 set(YLANG_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../y---lang" CACHE PATH "y-- source directory")
 set(YLIB_KIT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../y-lib-kit" CACHE PATH "folder of ymmlib.hpp")
-add_library(y-tui SHARED module.cpp screen.cpp dom.cpp table.cpp)
+add_library(y-tui SHARED module.cpp screen.cpp dom.cpp table.cpp component.cpp app.cpp)
 # symbols come from the ymm process at load time
 if(APPLE)
     target_link_options(y-tui PRIVATE -undefined dynamic_lookup)

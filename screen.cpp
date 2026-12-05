@@ -1,5 +1,6 @@
 // Colors, gradients, rendering to text, the cell grid, and facts about the terminal.
 #include "tui.hpp"
+#include <ftxui/component/app.hpp>
 #include <ftxui/dom/linear_gradient.hpp>
 #include <ftxui/dom/node.hpp>
 #include <ftxui/dom/requirement.hpp>
@@ -23,6 +24,8 @@ Value safeCall(const Value &fn, const std::vector<Value> &args) {
 			pendingType = e.type;
 			pendingMessage = e.message;
 		}
+		if (ftxui::App *app = ftxui::App::Active()) // an error ends the running loop; loop() raises it
+			app->Exit();
 		return Value::None();
 	}
 }
@@ -234,6 +237,9 @@ void registerScreen(Module &m) {
 		a.handle<Screen>()->Print();
 		fflush(stdout);
 		return Value::None();
+	});
+	S.method("resetPosition", {{"clear?", "bool"}}, "str", "The terminal codes that move the cursor back to the top left of this surface after print(), so that printing the next frame overwrites it (with clear true the old frame is erased first): for animations without an App.", [](Args &a) {
+		return Value::String(a.handle<Screen>()->ResetPosition(a.has(0) && a.b(0)));
 	});
 	S.method("clear", {}, "None", "Empty every cell.", [](Args &a) {
 		a.handle<Screen>()->Clear();

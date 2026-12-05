@@ -6,7 +6,9 @@
 #include <ftxui/dom/elements.hpp>
 #include <ftxui/dom/table.hpp>
 #include <ftxui/screen/color.hpp>
+#include <ftxui/component/event.hpp>
 #include <ftxui/screen/screen.hpp>
+#include <ftxui/screen/string.hpp>
 
 extern ymmlib::Class *elementClass, *colorClass, *gradientClass, *boxClass, *canvasClass, *surfaceClass, *componentClass, *eventClass;
 extern std::unique_ptr<ymmlib::Caller> callFn;
@@ -28,6 +30,9 @@ std::function<void(ftxui::Cell &)> stylizerOf(const Value &dict, const std::stri
 // library call that led here returns: an exception must not cross FTXUI's own frames while the terminal is in raw mode.
 Value safeCall(const Value &fn, const std::vector<Value> &args);
 void raisePending();
+Value wrapEvent(ftxui::Event e);
+// an Event object, or a key name ("Return", "a")
+ftxui::Event eventOf(const Value &v, const std::string &fn, int l, int c);
 
 inline bool isInstanceOf(const Value &v, const char *cls) {
 	if (v.type != ValueType::INSTANCE)

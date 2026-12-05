@@ -176,9 +176,121 @@ A grid: a list of rows, each a list of elements. Columns line up.
 .PP
 The content in a border with a title on its top line. border is a border style (default "rounded").
 .SH FUNCTION
-.B Tui.canvas(canvas: Canvas) \-> Element
+.B Tui.canvas(canvas: Canvas | function, width?: int, height?: int) \-> Element
 .PP
-The canvas, as it is now, as an element.
+A canvas as an element. Given a Canvas: as it is now. Given a function: draw(canvas) is called at every redraw with a blank Canvas of the room the element gets (or width x height dots), so the picture follows the size of the window.
+.SH FUNCTION
+.B Tui.key(name: str) \-> Event
+.PP
+The event of a key: one character ("a", "é"), or a name: "Return", "Escape", "Tab", "TabReverse", "Backspace", "Delete", "Insert", "Home", "End", "PageUp", "PageDown", "ArrowUp" (also Down, Left, Right, each with a Ctrl form such as "ArrowUpCtrl"), "F1" to "F12", "CtrlA" to "CtrlZ", "AltA" to "AltZ", "CtrlAltA" to "CtrlAltZ", "Custom".
+.SH FUNCTION
+.B Tui.mouse(x: int, y: int, button?: str, motion?: str, shift?: bool, meta?: bool, control?: bool) \-> Event
+.PP
+A mouse event at a cell: button default "left", motion default "pressed".
+.SH FUNCTION
+.B Tui.vertical(children: list[Component], selected?: int) \-> Component
+.PP
+The children one under the other; the arrow keys Up and Down (and Tab) move between them. selected is the child that has the focus.
+.SH FUNCTION
+.B Tui.horizontal(children: list[Component], selected?: int) \-> Component
+.PP
+The children side by side; the arrow keys Left and Right (and Tab) move between them.
+.SH FUNCTION
+.B Tui.tab(children: list[Component], selected?: int) \-> Component
+.PP
+Only the selected child is shown and gets the events: the pages of a tab view. Change the page with setSelected.
+.SH FUNCTION
+.B Tui.stacked(children: list[Component]) \-> Component
+.PP
+The children on top of each other, the first one in front and first to get the events: for floating windows.
+.SH FUNCTION
+.B Tui.button(label: str, onClick: function, options?: dict) \-> Component
+.PP
+A button; onClick() runs on Return or a mouse click. options: "style" ("simple" default, "ascii", "border", "animated"), for the animated style the colors "background", "foreground", "backgroundActive", "foregroundActive"; "transform" (a function that draws the button from {"label", "state", "active", "focused", "index"}).
+.SH FUNCTION
+.B Tui.checkbox(label: str, checked?: bool, options?: dict) \-> Component
+.PP
+A box the user ticks with Space, Return or the mouse. options: "onChange" (a function called after a change), "transform".
+.SH FUNCTION
+.B Tui.input(text?: str, placeholder?: str, options?: dict) \-> Component
+.PP
+A field the user types into. options: "password" (show stars), "multiline" (default true; false makes Return call onEnter only), "insert" (default true; false overtypes), "onChange", "onEnter" (functions), "style" ("default" or "spacious"), "transform" (a function that draws the field from {"element", "hovered", "focused", "isPlaceholder"}).
+.SH FUNCTION
+.B Tui.menu(entries: list[str], selected?: int, options?: dict) \-> Component
+.PP
+A list to pick one entry from with the arrow keys or the mouse. options: "style" ("vertical" default, "horizontal", "verticalAnimated", "horizontalAnimated", "toggle"), "onChange" (the selection moved), "onEnter" (Return was pressed), "transform" (draws one entry), "direction", "prefix", "infix", "postfix" (functions that return an Element put before the entries, between two entries, after them), "foregroundColors" and "backgroundColors" ([inactive, active], faded between), and the moving underline: "underline" (bool), "underlineColor", "underlineColorInactive", "animationSeconds", "easing", "leaderEasing", "followerEasing".
+.SH FUNCTION
+.B Tui.menuEntry(label: str, options?: dict) \-> Component
+.PP
+One entry to put in a vertical or horizontal container, for a menu built by hand (with separators or other components between the entries). options: "transform", "foregroundColors" and "backgroundColors" ([inactive, active]).
+.SH FUNCTION
+.B Tui.radiobox(entries: list[str], selected?: int, options?: dict) \-> Component
+.PP
+A list of round boxes, one of them marked. options: "onChange", "transform".
+.SH FUNCTION
+.B Tui.dropdown(entries: list[str], selected?: int, options?: dict) \-> Component
+.PP
+A closed line showing the picked entry, which opens into a list. options: "onChange", "open" (start open), "transform" (a function that draws it from (open, title Element, list Element)).
+.SH FUNCTION
+.B Tui.toggle(entries: list[str], selected?: int) \-> Component
+.PP
+The entries on one line, one of them picked: a switch between a few choices.
+.SH FUNCTION
+.B Tui.slider(value: num, min: num, max: num, step?: num, options?: dict) \-> Component
+.PP
+A bar the user moves with the arrow keys or the mouse. With int arguments the value is an int, else a float. step defaults to a 20th of the range. options: "direction" (default "right"), "colorActive", "colorInactive", "onChange".
+.SH FUNCTION
+.B Tui.resizableSplit(main: Component, back: Component, side: str, size?: int, options?: dict) \-> Component
+.PP
+Two components with a divider the user drags with the mouse. main sits on side ("left", "right", "up", "down") and is size cells big (default 20 across, 10 down). options: "min", "max" (limits of size), "separator" (a function that returns the divider Element).
+.SH FUNCTION
+.B Tui.collapsible(label: str, child: Component, open?: bool) \-> Component
+.PP
+A line with the label that shows or hides the child when the user activates it.
+.SH FUNCTION
+.B Tui.maybe(child: Component, shown: bool | function) \-> Component
+.PP
+The child, shown and active only while shown is true. shown is a bool (change it with setShown) or a function called at every draw.
+.SH FUNCTION
+.B Tui.modal(main: Component, dialog: Component, shown?: bool) \-> Component
+.PP
+main, with dialog drawn centered over it and taking all events while shown is true (change it with setShown).
+.SH FUNCTION
+.B Tui.hoverable(child: Component, onChange?: function) \-> Component
+.PP
+The child, with knowledge of the mouse being over it: read it with hovered(), or get onChange(bool) at every change.
+.SH FUNCTION
+.B Tui.floatingWindow(inner: Component, options?: dict) \-> Component
+.PP
+A window the user can drag and resize with the mouse; put several in Tui.stacked. options: "title", "left", "top", "width", "height" (cells), "resizeLeft", "resizeRight", "resizeTop", "resizeDown" (bools, default true), "render" (a function that draws it from {"inner", "title", "active", "drag", "resize", "hoverLeft", "hoverRight", "hoverTop", "hoverDown"}).
+.SH FUNCTION
+.B Tui.renderer(draw: function, child?: Component) \-> Component
+.PP
+A component drawn by a y\-\- function. With a child: draw() returns the Element (usually built around child.render()), and the child gets the events. Without: draw(focused) returns the Element, and the component can take the focus.
+.SH FUNCTION
+.B Tui.catchEvent(child: Component, handler: function) \-> Component
+.PP
+The child, with handler(event) asked first about every event: true means the event is used up, false passes it on to the child.
+.SH FUNCTION
+.B Tui.custom(parts: dict) \-> Component
+.PP
+A component whose behaviour is written in y\-\-. parts: "render" (a function (focused) that returns the Element), "event" (a function (event) that returns true when it used the event), "animation" (a function (seconds) called while an animation runs), "focusable" (default true), "children" (a list of components that get the events the event function leaves).
+.SH FUNCTION
+.B Tui.easings() \-> list[str]
+.PP
+The names of the easing curves, for Tui.ease, Tui.Animator and the animated menu.
+.SH FUNCTION
+.B Tui.ease(name: str, t: float) \-> float
+.PP
+An easing curve at t (0 to 1): how far along a movement is after that share of its time.
+.SH FUNCTION
+.B Tui.requestAnimationFrame() \-> None
+.PP
+Ask the running App to draw again soon (for animations).
+.SH FUNCTION
+.B Tui.exitApp() \-> None
+.PP
+End the loop of the App that is running now, if there is one.
 .SH CLASS
 .B Tui.Color
 .PP
@@ -247,6 +359,10 @@ The cells as text with color and style codes.
 .B Surface.print() \-> None
 .PP
 Print the cells on the terminal.
+.SH METHOD
+.B Surface.resetPosition(clear?: bool) \-> str
+.PP
+The terminal codes that move the cursor back to the top left of this surface after print(), so that printing the next frame overwrites it (with clear true the old frame is erased first): for animations without an App.
 .SH METHOD
 .B Surface.clear() \-> None
 .PP
@@ -775,3 +891,303 @@ Copy a Surface (a drawn element) onto the canvas, its top left at the cell that 
 .B Canvas.cellAt(x: int, y: int) \-> str
 .PP
 The character of the cell with cell coordinates (x, y) (not dots).
+.SH CLASS
+.B Tui.Event
+.PP
+A key press or a mouse action. Fields: raw (the bytes the terminal sent), key (the character, or a name such as "Return", "ArrowUp", "CtrlC"; "Mouse" for the mouse; "" for anything else), isCharacter, isMouse; for the mouse also x, y, button ("left", "middle", "right", "none", "wheelUp", "wheelDown", "wheelLeft", "wheelRight"), motion ("pressed", "released", "moved"), shift, meta, control. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH METHOD
+.B Event.close() \-> None
+.PP
+Release the resource now. Safe to call twice.
+.SH METHOD
+.B Event.closed() \-> bool
+.PP
+True once the resource was released.
+.SH METHOD
+.B Event.isKey(key: str | Event) \-> bool
+.PP
+True when this is the event of that key.
+.SH METHOD
+.B Event.describe() \-> str
+.PP
+A text that says what the event is, for logs.
+.SH CLASS
+.B Tui.Component
+.PP
+Something the user can act on: it draws itself and reacts to events. A component made here owns its value; read and change it with the methods named for its kind (text for an input, checked for a checkbox, selected for a menu, value for a slider, ...). Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH METHOD
+.B Component.close() \-> None
+.PP
+Release the resource now. Safe to call twice.
+.SH METHOD
+.B Component.closed() \-> bool
+.PP
+True once the resource was released.
+.SH METHOD
+.B Component.kind() \-> str
+.PP
+The function that made the component ("input", "menu", ...), or "" for one that keeps no value.
+.SH METHOD
+.B Component.render() \-> Element
+.PP
+What the component looks like now.
+.SH METHOD
+.B Component.onEvent(event: Event | str) \-> bool
+.PP
+Give the component an event (an Event, or a key name), as if the user had made it. True when the component used it.
+.SH METHOD
+.B Component.styled(style: function | str) \-> Component
+.PP
+The same component, drawn through a style: a function from Element to Element, or the name of a style method without arguments.
+.SH METHOD
+.B Component.add(child: Component) \-> None
+.PP
+Add a child at the end.
+.SH METHOD
+.B Component.detach() \-> None
+.PP
+Take the component out of its parent.
+.SH METHOD
+.B Component.detachAllChildren() \-> None
+.PP
+Remove every child.
+.SH METHOD
+.B Component.childCount() \-> int
+.PP
+Number of children.
+.SH METHOD
+.B Component.childAt(index: int) \-> Component
+.PP
+One child.
+.SH METHOD
+.B Component.index() \-> int
+.PP
+The component's position among its parent's children, or \-1 without a parent.
+.SH METHOD
+.B Component.isActive() \-> bool
+.PP
+True when the component is the one its parent passes events to.
+.SH METHOD
+.B Component.isFocused() \-> bool
+.PP
+True when the component has the keyboard focus (it and all its ancestors are active).
+.SH METHOD
+.B Component.isFocusable() \-> bool
+.PP
+True when the component can take the focus.
+.SH METHOD
+.B Component.takeFocus() \-> None
+.PP
+Give the keyboard focus to this component.
+.SH METHOD
+.B Component.setActiveChild(child: Component) \-> None
+.PP
+Make a child the one that gets the events.
+.SH METHOD
+.B Component.activeChild() \-> Component
+.PP
+The child that gets the events, or None.
+.SH METHOD
+.B Component.animate(seconds: float) \-> None
+.PP
+Advance the component's animations by a time, as the application does between frames.
+.SH METHOD
+.B Component.text() \-> str
+.PP
+What an input holds.
+.SH METHOD
+.B Component.setText(text: str) \-> None
+.PP
+Replace what an input holds; the cursor goes to the end.
+.SH METHOD
+.B Component.cursor() \-> int
+.PP
+The cursor of an input, as a byte position in its text.
+.SH METHOD
+.B Component.setCursor(position: int) \-> None
+.PP
+Move the cursor of an input.
+.SH METHOD
+.B Component.setPlaceholder(text: str) \-> None
+.PP
+The faint text an empty input shows.
+.SH METHOD
+.B Component.setPassword(on: bool) \-> None
+.PP
+Show the text of an input as stars, or as it is.
+.SH METHOD
+.B Component.checked() \-> bool
+.PP
+Whether a checkbox is ticked.
+.SH METHOD
+.B Component.setChecked(on: bool) \-> None
+.PP
+Tick or clear a checkbox.
+.SH METHOD
+.B Component.label() \-> str
+.PP
+The label of a button, checkbox, menuEntry or collapsible; the title of a floatingWindow.
+.SH METHOD
+.B Component.setLabel(text: str) \-> None
+.PP
+Change the label (see label).
+.SH METHOD
+.B Component.selected() \-> int
+.PP
+The index of the picked entry (menu, radiobox, dropdown, toggle) or of the active child (vertical, horizontal, tab).
+.SH METHOD
+.B Component.setSelected(index: int) \-> None
+.PP
+Pick an entry, or make a child active (see selected).
+.SH METHOD
+.B Component.entries() \-> list[str]
+.PP
+The entries of a menu, radiobox, dropdown or toggle.
+.SH METHOD
+.B Component.setEntries(entries: list[str]) \-> None
+.PP
+Replace the entries; the selection is kept when it still fits, else it goes to the last entry.
+.SH METHOD
+.B Component.value() \-> num
+.PP
+The value of a slider.
+.SH METHOD
+.B Component.setValue(value: num) \-> None
+.PP
+Set the value of a slider.
+.SH METHOD
+.B Component.shown() \-> bool
+.PP
+Whether the child of a maybe (made with a bool) or the dialog of a modal is shown; whether a collapsible or a dropdown is open.
+.SH METHOD
+.B Component.setShown(on: bool) \-> None
+.PP
+Show or hide (see shown).
+.SH METHOD
+.B Component.hovered() \-> bool
+.PP
+Whether the mouse is over a hoverable.
+.SH METHOD
+.B Component.splitSize() \-> int
+.PP
+The size of the main part of a resizableSplit, in cells.
+.SH METHOD
+.B Component.setSplitSize(cells: int) \-> None
+.PP
+Move the divider of a resizableSplit.
+.SH METHOD
+.B Component.geometry() \-> dict
+.PP
+The {"left", "top", "width", "height"} of a floatingWindow.
+.SH METHOD
+.B Component.setGeometry(left: int, top: int, width: int, height: int) \-> None
+.PP
+Move and resize a floatingWindow.
+.SH CLASS
+.B Tui.Animator
+.PP
+A number that moves from one value to another over a time, along an easing curve. Call advance with the time that passed (from the "animation" function of a custom component). Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Animator(from: float, to: float, seconds: float, easing?: str, delaySeconds?: float) \-> Animator
+.PP
+A value that goes from `from` to `to` in `seconds` (easing default "linear"), after an optional delay.
+.SH METHOD
+.B Animator.close() \-> None
+.PP
+Release the resource now. Safe to call twice.
+.SH METHOD
+.B Animator.closed() \-> bool
+.PP
+True once the resource was released.
+.SH METHOD
+.B Animator.advance(seconds: float) \-> float
+.PP
+Let that much time pass; returns the value now.
+.SH METHOD
+.B Animator.value() \-> float
+.PP
+The value now.
+.SH METHOD
+.B Animator.target() \-> float
+.PP
+The value it is moving to.
+.SH CLASS
+.B Tui.App
+.PP
+Runs a component on the terminal. While loop() runs, the component's functions run on the program's thread; a y\-\- error in one of them ends the loop and is raised by loop(). Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.App(mode: str, width?: int, height?: int) \-> App
+.PP
+mode is "fullscreen" (the whole terminal, on the alternate screen), "fullscreenPrimary" (the whole terminal, drawn on the normal screen), "fitComponent" (as much room as the component asks, below the prompt), "terminalOutput" (the terminal's width, as high as the component) or "fixed" (width x height cells).
+.SH METHOD
+.B App.close() \-> None
+.PP
+Release the resource now. Safe to call twice.
+.SH METHOD
+.B App.closed() \-> bool
+.PP
+True once the resource was released.
+.SH METHOD
+.B App.loop(component: Component) \-> None
+.PP
+Show the component and handle the user's input until exit() is called (from a component's function or a posted one). Blocks.
+.SH METHOD
+.B App.runOnce(component: Component) \-> bool
+.PP
+Handle what is waiting (input, posted functions), redraw if needed, and return at once: for a program with its own main loop. False once exit() was called; the next call starts again.
+.SH METHOD
+.B App.runOnceBlocking(component: Component) \-> bool
+.PP
+Like runOnce, but wait until there is something to handle.
+.SH METHOD
+.B App.exit() \-> None
+.PP
+End loop() (or make runOnce return false) after the current event.
+.SH METHOD
+.B App.post(task: function) \-> None
+.PP
+Run task() on the program's thread inside the loop, after the current event; then redraw.
+.SH METHOD
+.B App.postEvent(event: Event | str) \-> None
+.PP
+Send an event (an Event or a key name) to the component as if the user had made it.
+.SH METHOD
+.B App.requestAnimationFrame() \-> None
+.PP
+Draw again soon, and give the components' animation functions the time that passed: call it from an animation function to keep animating.
+.SH METHOD
+.B App.trackMouse(on: bool) \-> None
+.PP
+Read the mouse (default on). Call before loop.
+.SH METHOD
+.B App.handlePipedInput(on: bool) \-> None
+.PP
+When the program's input is a pipe, read the keyboard from the terminal instead (default on). Call before loop.
+.SH METHOD
+.B App.forceHandleCtrlC(on: bool) \-> None
+.PP
+true: Ctrl+C ends the loop even when a component uses the key. false: Ctrl+C is an ordinary event only.
+.SH METHOD
+.B App.forceHandleCtrlZ(on: bool) \-> None
+.PP
+true: Ctrl+Z suspends the program even when a component uses the key.
+.SH METHOD
+.B App.withRestoredIO(task: function) \-> None
+.PP
+Leave the interface, give the terminal back for task() (to run a shell or an editor, or to print), then return to the interface.
+.SH METHOD
+.B App.selection() \-> str
+.PP
+The text the user selected with the mouse.
+.SH METHOD
+.B App.onSelectionChange(handler: function) \-> None
+.PP
+Call handler() whenever the selected text changes.
+.SH METHOD
+.B App.terminalInfo() \-> dict
+.PP
+What the terminal said about itself once the loop started: {"name", "version", "emulator", "emulatorVersion", "capabilities" (list of str)}.
+.SH METHOD
+.B App.isRunning() \-> bool
+.PP
+True while this App's loop runs.
