@@ -43,7 +43,7 @@ An element printed once, without an App:
 import Tui
 
 define function main(): {
-    Tui.show(Tui.hbox([Tui.text("ok").bold().color("Green"), Tui.gauge(0.7).flex()]).border())
+    Tui.show(Tui.hbox([Tui.text("ok").bold().color("Green"), Tui.gauge(0.7).width(20)]).border())
 }
 ```
 
