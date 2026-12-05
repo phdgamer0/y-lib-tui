@@ -1,0 +1,102 @@
+import Tui
+
+define function show(title, element, width, height): {
+    println("--- " + title)
+    print(Tui.renderText(element, width, height))
+}
+
+define function boldCenter(e): {
+    return e.bold().center()
+}
+
+define function wave(width, height): {
+    let out = []
+    for i in range(width) do: {
+        out.append((i * 2) % (height + 1))
+    }
+    return out
+}
+
+define function elements(): {
+    show("text and border", Tui.text("hello").border(), 0, 0)
+    show("border styles", Tui.hbox([Tui.text("a").border("light"), Tui.text("b").border("heavy"), Tui.text("c").border("double"), Tui.text("d").border("rounded"), Tui.text("e").border("dashed"), Tui.text("f").border({"char": "*"})]), 0, 0)
+    show("hbox with separator and filler", Tui.hbox(["left", Tui.separator(), Tui.filler(), Tui.separator("double"), "right"]).border(), 30, 0)
+    show("vbox", Tui.vbox(["one", Tui.separator(), "two", Tui.separatorCharacter("~"), "three"]).border(), 12, 0)
+    show("window", Tui.window("title", Tui.vbox(["line 1", "line 2"])), 16, 0)
+    show("gauge", Tui.vbox([Tui.gauge(0.5), Tui.gauge(1.0), Tui.gauge(0.25, "left")]), 12, 0)
+    show("paragraph left", Tui.paragraph("the quick brown fox jumps over the lazy dog"), 16, 0)
+    show("paragraph right", Tui.paragraph("the quick brown fox jumps over the lazy dog", "right"), 16, 0)
+    show("paragraph justify", Tui.paragraph("the quick brown fox jumps over the lazy dog", "justify"), 16, 0)
+    show("vtext", Tui.vtext("abc"), 0, 0)
+    show("center in a box", Tui.text("mid").center().border(), 11, 5)
+    show("alignRight, hcenter", Tui.vbox([Tui.text("r").alignRight(), Tui.text("c").hcenter()]).border(), 9, 0)
+    show("size", Tui.hbox([Tui.text("x").border().width(7), Tui.text("y").border().size("height", "equal", 4)]), 0, 0)
+    show("flex shares", Tui.hbox([Tui.text("1").border().flex(), Tui.text("2").border().flexFactor(3, 1)]), 20, 0)
+    show("gridbox", Tui.gridbox([["a", "bbb", "c"], ["dddd", "e", "ff"]]), 0, 0)
+    show("hflow wraps", Tui.hflow(["aaaa", "bbbb", "cccc", "dddd"]), 9, 0)
+    show("flexbox", Tui.flexbox(["one", "two", "three"], {"direction": "column", "gapY": 1}), 8, 0)
+    show("flexbox spaced", Tui.flexbox(["a", "b", "c"], {"justify": "spaceBetween"}), 9, 1)
+    show("dbox layers", Tui.dbox([Tui.text("underneath"), Tui.text("TOP")]), 0, 0)
+    show("frame scrolls to the focus", Tui.vbox(["row 1", "row 2", "row 3", Tui.text("row 4").focus(), "row 5"]).yframe().vscrollIndicator().border(), 12, 4)
+    show("graph", Tui.graph(wave).border(), 12, 5)
+    show("spinner", Tui.hbox([Tui.spinner(2, 0), Tui.spinner(2, 1), Tui.spinner(2, 2)]), 0, 0)
+    show("styled by a function and by name", Tui.vbox([Tui.text("f").styled(boldCenter), Tui.text("n").styled("alignRight")]).border(), 9, 0)
+    println(Tui.text("wide").fitSize()["width"], Tui.vbox(["a", "b", "c"]).fitSize()["height"], Tui.stringWidth("日本"), Tui.glyphs("aé日"))
+}
+
+define function styles(): {
+    let s = Tui.draw(Tui.hbox([Tui.text("B").bold(), Tui.text("d").dim(), Tui.text("i").italic(), Tui.text("v").inverted(), Tui.text("u").underlined(), Tui.text("U").underlinedDouble(), Tui.text("k").blink(), Tui.text("s").strikethrough(), Tui.text("c").color("Red").bgcolor("#0000ff"), Tui.text("L").hyperlink("https://example.org")]))
+    println(s.width(), s.height(), s.text().strip())
+    println(s.cell(0, 0)["char"], s.cell(0, 0)["bold"], s.cell(1, 0)["dim"], s.cell(2, 0)["italic"], s.cell(3, 0)["inverted"], s.cell(4, 0)["underlined"], s.cell(5, 0)["underlinedDouble"], s.cell(6, 0)["blink"], s.cell(7, 0)["strikethrough"], s.cell(1, 0)["bold"])
+    let c = s.cell(8, 0)
+    println(c["color"].equals("Red"), c["color"].equals(Tui.color("red")), c["color"].equals("Blue"), c["bgcolor"].equals(Tui.rgb(0, 0, 255)), s.cell(9, 0)["link"], s.cell(0, 0)["link"] === "")
+    println(Tui.rgb(255, 0, 0).equals("#ff0000"), Tui.rgb(255, 0, 0).equals("#f00"), Tui.color256(196).equals(Tui.color("Red1")), Tui.interpolate(0.5, "#000000", "#ffffff").equals(Tui.rgb(127, 127, 127)), Tui.hsv(0, 255, 255).equals(Tui.rgb(255, 0, 0)))
+    println(Tui.colorInfo(196)["name"], Tui.colorInfo(196)["red"], length(Tui.colorNames()) > 200, Tui.colorNames().contains("red"))
+    let g = Tui.gradient(["#000000", "#ffffff"])
+    let gs = Tui.draw(Tui.text("     ").bgcolor(g))
+    println(gs.cell(0, 0)["bgcolor"].equals("#000000"), gs.cell(4, 0)["bgcolor"].equals(gs.cell(0, 0)["bgcolor"]), gs.cell(2, 0)["bgcolor"].equals(gs.cell(0, 0)["bgcolor"]))
+    let g2 = Tui.gradient()
+    g2.stop("Red", 0.0)
+    g2.stop("Blue", 1.0)
+    g2.angle(90.0)
+    let vs = Tui.draw(Tui.vbox(["x", "x", "x"]).color(g2))
+    println(vs.cell(0, 0)["color"].equals(vs.cell(0, 2)["color"]), vs.height())
+    s.setCell(0, 0, {"char": "Z", "bold": false, "color": "Green"})
+    println(s.cell(0, 0)["char"], s.cell(0, 0)["bold"], s.cell(0, 0)["color"].equals("Green"), s.text().strip())
+    s.clear()
+    println(s.text().strip() === "")
+    let colored = Tui.render(Tui.text("x").color("Red"))
+    println(colored.contains("x"), length(colored) > 1, Tui.text("b").border("light", "Blue").fitSize()["width"])
+    let box = Tui.Box()
+    println(box.xMax(), box.yMax())
+    Tui.draw(Tui.hbox(["ab", Tui.text("target").reflect(box), "c"]).border())
+    println(box.xMin(), box.xMax(), box.yMin(), box.yMax(), box.contains(4, 1), box.contains(0, 0))
+}
+
+define function errors(): {
+    try: { Tui.text(5) } catch Error as e do: { println(e.message) }
+    try: { Tui.hbox([1]) } catch Error as e do: { println(e.message) }
+    try: { Tui.text("x").color("nocolor") } catch Error as e do: { println(e.message) }
+    try: { Tui.text("x").color("#12") } catch Error as e do: { println(e.message) }
+    try: { Tui.text("x").border("wavy") } catch Error as e do: { println(e.message) }
+    try: { Tui.rgb(300, 0, 0) } catch Error as e do: { println(e.message) }
+    try: { Tui.text("x").size("depth", "equal", 1) } catch Error as e do: { println(e.message) }
+    try: { Tui.gauge(0.5, "sideways") } catch Error as e do: { println(e.message) }
+    try: { Tui.flexbox([], {"wrap": "maybe"}) } catch Error as e do: { println(e.message) }
+    try: { Tui.text("x").styled("sparkle") } catch Error as e do: { println(e.message) }
+    try: { Tui.draw("x").cell(9, 9) } catch Error as e do: { println(e.message) }
+    try: { Tui.paragraph("x", "middle") } catch Error as e do: { println(e.message) }
+    try: { Tui.setColorSupport("lots") } catch Error as e do: { println(e.message) }
+    let t = Tui.text("gone")
+    t.close()
+    try: { t.bold() } catch Error as e do: { println(e.message) }
+}
+
+define function main(): {
+    Tui.setFallbackSize(80, 24)
+    Tui.setColorSupport("truecolor")
+    println(Tui.terminalSize()["width"] > 0, Tui.colorSupport(), Tui.quirk("blockCharacters"))
+    elements()
+    styles()
+    errors()
+}

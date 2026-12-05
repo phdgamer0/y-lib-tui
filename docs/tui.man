@@ -1,0 +1,777 @@
+.TH TUI 3 "" "y--" "y-- library"
+.SH NAME
+Tui \- Terminal user interfaces (FTXUI): elements laid out in boxes with styles, tables, a drawing canvas, and interactive components driven by keyboard and mouse.
+.SH SYNOPSIS
+import Tui
+.SH FUNCTION
+.B Tui.rgb(red: int, green: int, blue: int) \-> Color
+.PP
+A color from red, green and blue, each 0 to 255.
+.SH FUNCTION
+.B Tui.rgba(red: int, green: int, blue: int, alpha: int) \-> Color
+.PP
+A color with an alpha (0 clear to 255 solid), blended with what is under it.
+.SH FUNCTION
+.B Tui.hsv(hue: int, saturation: int, value: int) \-> Color
+.PP
+A color from hue, saturation and value, each 0 to 255.
+.SH FUNCTION
+.B Tui.hsva(hue: int, saturation: int, value: int, alpha: int) \-> Color
+.PP
+hsv with an alpha.
+.SH FUNCTION
+.B Tui.color(name: str) \-> Color
+.PP
+A color by name ("Red", "GrayDark", "DarkOliveGreen1", "default") or "#rrggbb".
+.SH FUNCTION
+.B Tui.color256(index: int) \-> Color
+.PP
+The palette color with an index from 0 to 255.
+.SH FUNCTION
+.B Tui.colorNames() \-> list[str]
+.PP
+Every color name, sorted.
+.SH FUNCTION
+.B Tui.colorInfo(index: int) \-> dict
+.PP
+The palette color with an index from 0 to 255: {"name", "red", "green", "blue", "hue", "saturation", "value", "index16"} (index16 is the nearest of the 16 basic colors).
+.SH FUNCTION
+.B Tui.interpolate(t: float, from: Color | str, to: Color | str) \-> Color
+.PP
+The color at t (0 to 1) on the way from one color to another.
+.SH FUNCTION
+.B Tui.blend(under: Color | str, over: Color | str) \-> Color
+.PP
+over laid on under, using over's alpha.
+.SH FUNCTION
+.B Tui.gradient(colors?: list, angle?: float) \-> Gradient
+.PP
+A gradient through the given colors, evenly spread. angle in degrees: 0 goes left to right, 90 top to bottom.
+.SH FUNCTION
+.B Tui.draw(element: Element | str, width?: int, height?: int) \-> Surface
+.PP
+Lay an element out. Without a width or height it takes the room it asks for, at most the terminal's.
+.SH FUNCTION
+.B Tui.render(element: Element | str, width?: int, height?: int) \-> str
+.PP
+The element as text with the terminal's color and style codes, ready to print.
+.SH FUNCTION
+.B Tui.renderText(element: Element | str, width?: int, height?: int) \-> str
+.PP
+The element as plain text, one line per row, without colors or styles.
+.SH FUNCTION
+.B Tui.show(element: Element | str) \-> None
+.PP
+Print the element on the terminal, in the room it asks for.
+.SH FUNCTION
+.B Tui.terminalSize() \-> dict
+.PP
+The terminal's {"width", "height"} in cells.
+.SH FUNCTION
+.B Tui.setFallbackSize(width: int, height: int) \-> None
+.PP
+The size to assume when the output is not a terminal (a file, a pipe).
+.SH FUNCTION
+.B Tui.colorSupport() \-> str
+.PP
+What the terminal can show: "none", "16", "256" or "truecolor".
+.SH FUNCTION
+.B Tui.setColorSupport(level: str) \-> None
+.PP
+Force the color level: "none", "16", "256" or "truecolor". Colors are then reduced to it.
+.SH FUNCTION
+.B Tui.quirk(name: str) \-> bool
+.PP
+A setting of the terminal: "blockCharacters" (it draws the half\-block characters), "cursorHiding" (it can hide the cursor), "componentAscii" (components use plain ASCII).
+.SH FUNCTION
+.B Tui.setQuirk(name: str, on: bool) \-> None
+.PP
+Change a setting of the terminal (see quirk).
+.SH FUNCTION
+.B Tui.stringWidth(text: str) \-> int
+.PP
+How many cells a text takes on the terminal (wide characters count 2, combining marks 0).
+.SH FUNCTION
+.B Tui.glyphs(text: str) \-> list[str]
+.PP
+The text split into what the terminal draws as one character each.
+.SH FUNCTION
+.B Tui.text(text: str) \-> Element
+.PP
+One line of text.
+.SH FUNCTION
+.B Tui.vtext(text: str) \-> Element
+.PP
+Text written top to bottom, one character per row.
+.SH FUNCTION
+.B Tui.paragraph(text: str, align?: str) \-> Element
+.PP
+Text that wraps at the width it gets. align is "left" (default), "right", "center" or "justify".
+.SH FUNCTION
+.B Tui.separator(style?: str | dict) \-> Element
+.PP
+A line between the neighbours in a box. style is a border style ("light" default, "dashed", "heavy", "double", "empty", "rounded"), or a cell style dict with "char" for a custom line.
+.SH FUNCTION
+.B Tui.separatorCharacter(character: str) \-> Element
+.PP
+A separator made of one repeated character.
+.SH FUNCTION
+.B Tui.separatorHSelector(left: float, right: float, unselected: Color | str, selected: Color | str) \-> Element
+.PP
+A horizontal bar with the part from left to right (in cells) drawn in the selected color: the moving underline of a tab row.
+.SH FUNCTION
+.B Tui.separatorVSelector(up: float, down: float, unselected: Color | str, selected: Color | str) \-> Element
+.PP
+The vertical form of separatorHSelector.
+.SH FUNCTION
+.B Tui.gauge(progress: float, direction?: str) \-> Element
+.PP
+A progress bar filled to progress (0 to 1). direction is where it grows to: "right" (default), "left", "up" or "down".
+.SH FUNCTION
+.B Tui.spinner(style: int, frame: int) \-> Element
+.PP
+One frame of a waiting animation. style picks one of the built\-in animations (0 to 21); raise frame on every redraw.
+.SH FUNCTION
+.B Tui.graph(points: function) \-> Element
+.PP
+A filled graph. points(width, height) is called when the graph is drawn and returns a list of width ints, each from 0 to height.
+.SH FUNCTION
+.B Tui.emptyElement() \-> Element
+.PP
+An element that takes no room.
+.SH FUNCTION
+.B Tui.filler() \-> Element
+.PP
+Blank room that takes whatever is spare: put it between two elements to push them apart.
+.SH FUNCTION
+.B Tui.hbox(children: list) \-> Element
+.PP
+The children side by side. A str in the list is shown as text.
+.SH FUNCTION
+.B Tui.vbox(children: list) \-> Element
+.PP
+The children one under the other.
+.SH FUNCTION
+.B Tui.dbox(children: list) \-> Element
+.PP
+The children on top of each other, the last one in front.
+.SH FUNCTION
+.B Tui.hflow(children: list) \-> Element
+.PP
+The children side by side, wrapping to the next row when the width is used up.
+.SH FUNCTION
+.B Tui.vflow(children: list) \-> Element
+.PP
+The children one under the other, wrapping to the next column.
+.SH FUNCTION
+.B Tui.flexbox(children: list, config?: dict) \-> Element
+.PP
+The children laid out like a CSS flexbox. config: "direction" ("row", "rowInversed", "column", "columnInversed"), "wrap" ("wrap", "noWrap", "wrapInversed"), "justify" and "alignContent" ("start", "end", "center", "stretch", "spaceBetween", "spaceAround", "spaceEvenly"), "alignItems" ("start", "end", "center", "stretch"), "gapX", "gapY".
+.SH FUNCTION
+.B Tui.gridbox(rows: list[list]) \-> Element
+.PP
+A grid: a list of rows, each a list of elements. Columns line up.
+.SH FUNCTION
+.B Tui.window(title: Element | str, content: Element | str, border?: str) \-> Element
+.PP
+The content in a border with a title on its top line. border is a border style (default "rounded").
+.SH FUNCTION
+.B Tui.canvas(canvas: Canvas) \-> Element
+.PP
+The canvas, as it is now, as an element.
+.SH CLASS
+.B Tui.Color
+.PP
+A color: one of the terminal's 16, one of the 256 palette colors, or any red\-green\-blue value. Where a color is asked, a str also works: a name ("Red", "DarkOliveGreen1", "default") or "#rrggbb". Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH METHOD
+.B Color.close() \-> None
+.PP
+Release the resource now. Safe to call twice.
+.SH METHOD
+.B Color.closed() \-> bool
+.PP
+True once the resource was released.
+.SH METHOD
+.B Color.equals(other: Color | str) \-> bool
+.PP
+True when both are the same color.
+.SH CLASS
+.B Tui.Gradient
+.PP
+A color that changes along a line, for Element.color and Element.bgcolor. Made by Tui.gradient. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH METHOD
+.B Gradient.close() \-> None
+.PP
+Release the resource now. Safe to call twice.
+.SH METHOD
+.B Gradient.closed() \-> bool
+.PP
+True once the resource was released.
+.SH METHOD
+.B Gradient.stop(color: Color | str, position?: float) \-> None
+.PP
+Add a color, at a position from 0 to 1 (without one, the stops are spread evenly).
+.SH METHOD
+.B Gradient.angle(degrees: float) \-> None
+.PP
+Turn the gradient.
+.SH CLASS
+.B Tui.Surface
+.PP
+A grid of character cells: what an element looks like once it is laid out. Made by Tui.draw. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH METHOD
+.B Surface.close() \-> None
+.PP
+Release the resource now. Safe to call twice.
+.SH METHOD
+.B Surface.closed() \-> bool
+.PP
+True once the resource was released.
+.SH METHOD
+.B Surface.width() \-> int
+.PP
+Number of columns.
+.SH METHOD
+.B Surface.height() \-> int
+.PP
+Number of rows.
+.SH METHOD
+.B Surface.text() \-> str
+.PP
+The cells as plain text.
+.SH METHOD
+.B Surface.toString() \-> str
+.PP
+The cells as text with color and style codes.
+.SH METHOD
+.B Surface.print() \-> None
+.PP
+Print the cells on the terminal.
+.SH METHOD
+.B Surface.clear() \-> None
+.PP
+Empty every cell.
+.SH METHOD
+.B Surface.cell(x: int, y: int) \-> dict
+.PP
+One cell: {"char", "color", "bgcolor" (Color objects), "bold", "dim", "italic", "inverted", "underlined", "underlinedDouble", "blink", "strikethrough", "link"}.
+.SH METHOD
+.B Surface.setCell(x: int, y: int, style: dict) \-> None
+.PP
+Change one cell: a dict with any of "char", "color", "bgcolor", "bold", "dim", "italic", "inverted", "underlined", "underlinedDouble", "blink", "strikethrough".
+.SH CLASS
+.B Tui.Element
+.PP
+A piece of what is shown: text, a box of other elements, a border around one. A style method returns a new element, so they chain: Tui.text("hi").bold().color("Red").border(). Use each element in one place only; build another one for a second place. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH METHOD
+.B Element.close() \-> None
+.PP
+Release the resource now. Safe to call twice.
+.SH METHOD
+.B Element.closed() \-> bool
+.PP
+True once the resource was released.
+.SH METHOD
+.B Element.bold() \-> Element
+.PP
+Bold text.
+.SH METHOD
+.B Element.dim() \-> Element
+.PP
+Faint text.
+.SH METHOD
+.B Element.italic() \-> Element
+.PP
+Italic text.
+.SH METHOD
+.B Element.inverted() \-> Element
+.PP
+Text and background colors swapped.
+.SH METHOD
+.B Element.underlined() \-> Element
+.PP
+Underlined text.
+.SH METHOD
+.B Element.underlinedDouble() \-> Element
+.PP
+Text with a double underline.
+.SH METHOD
+.B Element.blink() \-> Element
+.PP
+Blinking text.
+.SH METHOD
+.B Element.strikethrough() \-> Element
+.PP
+Text struck through.
+.SH METHOD
+.B Element.flex() \-> Element
+.PP
+Grow and shrink with the room in the surrounding box, both ways.
+.SH METHOD
+.B Element.flexGrow() \-> Element
+.PP
+Grow into spare room.
+.SH METHOD
+.B Element.flexShrink() \-> Element
+.PP
+Shrink when room is short.
+.SH METHOD
+.B Element.xflex() \-> Element
+.PP
+flex, across only.
+.SH METHOD
+.B Element.xflexGrow() \-> Element
+.PP
+flexGrow, across only.
+.SH METHOD
+.B Element.xflexShrink() \-> Element
+.PP
+flexShrink, across only.
+.SH METHOD
+.B Element.yflex() \-> Element
+.PP
+flex, down only.
+.SH METHOD
+.B Element.yflexGrow() \-> Element
+.PP
+flexGrow, down only.
+.SH METHOD
+.B Element.yflexShrink() \-> Element
+.PP
+flexShrink, down only.
+.SH METHOD
+.B Element.notflex() \-> Element
+.PP
+Keep the size the element asks for.
+.SH METHOD
+.B Element.frame() \-> Element
+.PP
+Show the element through a window that scrolls to the focused part, both ways.
+.SH METHOD
+.B Element.xframe() \-> Element
+.PP
+frame, across only.
+.SH METHOD
+.B Element.yframe() \-> Element
+.PP
+frame, down only.
+.SH METHOD
+.B Element.focus() \-> Element
+.PP
+Mark the element as the one a frame scrolls to.
+.SH METHOD
+.B Element.vscrollIndicator() \-> Element
+.PP
+A scroll bar on the right of a frame.
+.SH METHOD
+.B Element.hscrollIndicator() \-> Element
+.PP
+A scroll bar under a frame.
+.SH METHOD
+.B Element.clearUnder() \-> Element
+.PP
+Erase what was drawn under the element (for layers of a dbox).
+.SH METHOD
+.B Element.hcenter() \-> Element
+.PP
+Center across.
+.SH METHOD
+.B Element.vcenter() \-> Element
+.PP
+Center down.
+.SH METHOD
+.B Element.center() \-> Element
+.PP
+Center both ways.
+.SH METHOD
+.B Element.alignRight() \-> Element
+.PP
+Push to the right.
+.SH METHOD
+.B Element.automerge() \-> Element
+.PP
+Let the element's border characters join the borders next to them.
+.SH METHOD
+.B Element.selectionStyleReset() \-> Element
+.PP
+Show selected text here with the default look.
+.SH METHOD
+.B Element.nothing() \-> Element
+.PP
+No change.
+.SH METHOD
+.B Element.color(color: Color | str | Gradient) \-> Element
+.PP
+Text color: a Color, a name, "#rrggbb", or a Gradient.
+.SH METHOD
+.B Element.bgcolor(color: Color | str | Gradient) \-> Element
+.PP
+Background color: a Color, a name, "#rrggbb", or a Gradient.
+.SH METHOD
+.B Element.border(style?: str | dict, color?: Color | str) \-> Element
+.PP
+A border around the element. style is "light" (default), "dashed", "heavy", "double", "rounded" or "empty"; or a cell style dict with "char" to draw the border with one character.
+.SH METHOD
+.B Element.size(axis: str, constraint: str, cells: int) \-> Element
+.PP
+Limit the size: axis "width" or "height"; constraint "equal", "lessThan" (at most) or "greaterThan" (at least).
+.SH METHOD
+.B Element.width(cells: int) \-> Element
+.PP
+Exactly this many cells wide.
+.SH METHOD
+.B Element.height(cells: int) \-> Element
+.PP
+Exactly this many cells high.
+.SH METHOD
+.B Element.flexFactor(grow: int, shrink: int) \-> Element
+.PP
+How strongly the element grows into spare room and shrinks when room is short, against its neighbours (1 is the weight of flex).
+.SH METHOD
+.B Element.flexGrowFactor(grow: int) \-> Element
+.PP
+How strongly the element grows into spare room.
+.SH METHOD
+.B Element.flexShrinkFactor(shrink: int) \-> Element
+.PP
+How strongly the element shrinks when room is short.
+.SH METHOD
+.B Element.xflexFactor(grow: int, shrink: int) \-> Element
+.PP
+flexFactor, across only.
+.SH METHOD
+.B Element.xflexGrowFactor(grow: int) \-> Element
+.PP
+flexGrowFactor, across only.
+.SH METHOD
+.B Element.xflexShrinkFactor(shrink: int) \-> Element
+.PP
+flexShrinkFactor, across only.
+.SH METHOD
+.B Element.yflexFactor(grow: int, shrink: int) \-> Element
+.PP
+flexFactor, down only.
+.SH METHOD
+.B Element.yflexGrowFactor(grow: int) \-> Element
+.PP
+flexGrowFactor, down only.
+.SH METHOD
+.B Element.yflexShrinkFactor(shrink: int) \-> Element
+.PP
+flexShrinkFactor, down only.
+.SH METHOD
+.B Element.focusCursor(shape: str) \-> Element
+.PP
+focus, and show the terminal's cursor there: "block", "blockBlinking", "bar", "barBlinking", "underline" or "underlineBlinking".
+.SH METHOD
+.B Element.focusPosition(x: int, y: int) \-> Element
+.PP
+Scroll the surrounding frame so that this cell of the element is in view.
+.SH METHOD
+.B Element.focusPositionRelative(x: float, y: float) \-> Element
+.PP
+focusPosition with x and y from 0 (start) to 1 (end) of the element.
+.SH METHOD
+.B Element.hyperlink(url: str) \-> Element
+.PP
+Make the element a link, in terminals that support links.
+.SH METHOD
+.B Element.selectionColor(color: Color | str) \-> Element
+.PP
+Text color of the part the user selects with the mouse.
+.SH METHOD
+.B Element.selectionForegroundColor(color: Color | str) \-> Element
+.PP
+Text color of selected text.
+.SH METHOD
+.B Element.selectionBackgroundColor(color: Color | str) \-> Element
+.PP
+Background color of selected text.
+.SH METHOD
+.B Element.selectionStyle(style: dict) \-> Element
+.PP
+The look of selected text, as a cell style dict.
+.SH METHOD
+.B Element.styled(style: function | str) \-> Element
+.PP
+Apply a style given as a function from Element to Element, or as the name of a style method without arguments.
+.SH METHOD
+.B Element.reflect(box: Box) \-> Element
+.PP
+Write the element's place into the box every time it is drawn.
+.SH METHOD
+.B Element.fitSize() \-> dict
+.PP
+The {"width", "height"} the element asks for, at most the terminal's.
+.SH CLASS
+.B Tui.Box
+.PP
+Where an element ended up on the surface, in cells. Give it to Element.reflect, draw, then read it: for hit tests with the mouse. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Box() \-> Box
+.PP
+An empty box.
+.SH METHOD
+.B Box.close() \-> None
+.PP
+Release the resource now. Safe to call twice.
+.SH METHOD
+.B Box.closed() \-> bool
+.PP
+True once the resource was released.
+.SH METHOD
+.B Box.xMin() \-> int
+.PP
+Left column.
+.SH METHOD
+.B Box.xMax() \-> int
+.PP
+Right column (included).
+.SH METHOD
+.B Box.yMin() \-> int
+.PP
+Top row.
+.SH METHOD
+.B Box.yMax() \-> int
+.PP
+Bottom row (included).
+.SH METHOD
+.B Box.contains(x: int, y: int) \-> bool
+.PP
+True when the cell is inside the box.
+.SH METHOD
+.B Box.isEmpty() \-> bool
+.PP
+True when the box holds no cell.
+.SH CLASS
+.B Tui.Table
+.PP
+A grid of cells with borders, separators and styles for rows, columns and single cells. Select a part, style it, then render(). Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Table(rows: list[list]) \-> Table
+.PP
+A table from a list of rows; a cell is a str or an Element.
+.SH METHOD
+.B Table.close() \-> None
+.PP
+Release the resource now. Safe to call twice.
+.SH METHOD
+.B Table.closed() \-> bool
+.PP
+True once the resource was released.
+.SH METHOD
+.B Table.selectAll() \-> TableSelection
+.PP
+The whole table.
+.SH METHOD
+.B Table.selectCell(column: int, row: int) \-> TableSelection
+.PP
+One cell. A negative index counts from the end.
+.SH METHOD
+.B Table.selectRow(row: int) \-> TableSelection
+.PP
+One row; \-1 is the last.
+.SH METHOD
+.B Table.selectRows(first: int, last: int) \-> TableSelection
+.PP
+The rows from first to last.
+.SH METHOD
+.B Table.selectColumn(column: int) \-> TableSelection
+.PP
+One column; \-1 is the last.
+.SH METHOD
+.B Table.selectColumns(first: int, last: int) \-> TableSelection
+.PP
+The columns from first to last.
+.SH METHOD
+.B Table.selectRectangle(firstColumn: int, lastColumn: int, firstRow: int, lastRow: int) \-> TableSelection
+.PP
+A rectangle of cells.
+.SH METHOD
+.B Table.render() \-> Element
+.PP
+The table as an element. Call it once, after all styling.
+.SH CLASS
+.B Tui.TableSelection
+.PP
+A part of a Table: all of it, a row, a column, a cell or a rectangle. Its methods change how that part looks. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH METHOD
+.B TableSelection.close() \-> None
+.PP
+Release the resource now. Safe to call twice.
+.SH METHOD
+.B TableSelection.closed() \-> bool
+.PP
+True once the resource was released.
+.SH METHOD
+.B TableSelection.decorate(style: function | str) \-> None
+.PP
+Style the selected part as one block (cells, borders and separators). style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+.SH METHOD
+.B TableSelection.decorateCells(style: function | str) \-> None
+.PP
+Style every selected cell. style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+.SH METHOD
+.B TableSelection.decorateBorder(style: function | str) \-> None
+.PP
+Style the border of the selection. style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+.SH METHOD
+.B TableSelection.decorateBorderLeft(style: function | str) \-> None
+.PP
+Style the left border. style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+.SH METHOD
+.B TableSelection.decorateBorderRight(style: function | str) \-> None
+.PP
+Style the right border. style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+.SH METHOD
+.B TableSelection.decorateBorderTop(style: function | str) \-> None
+.PP
+Style the top border. style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+.SH METHOD
+.B TableSelection.decorateBorderBottom(style: function | str) \-> None
+.PP
+Style the bottom border. style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+.SH METHOD
+.B TableSelection.decorateSeparator(style: function | str) \-> None
+.PP
+Style the lines between the selected cells. style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+.SH METHOD
+.B TableSelection.decorateSeparatorVertical(style: function | str) \-> None
+.PP
+Style the vertical lines between the selected cells. style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+.SH METHOD
+.B TableSelection.decorateSeparatorHorizontal(style: function | str) \-> None
+.PP
+Style the horizontal lines between the selected cells. style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+.SH METHOD
+.B TableSelection.decorateAlternateRow(style: function | str, every?: int, shift?: int) \-> None
+.PP
+Style every n\-th row of the selection as a block. every (default 2) and shift (default 0) pick which: with 2 and 0 the 1st, 3rd, ...; with 2 and 1 the 2nd, 4th, ... style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+.SH METHOD
+.B TableSelection.decorateAlternateColumn(style: function | str, every?: int, shift?: int) \-> None
+.PP
+Style every n\-th column of the selection as a block. every (default 2) and shift (default 0) pick which: with 2 and 0 the 1st, 3rd, ...; with 2 and 1 the 2nd, 4th, ... style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+.SH METHOD
+.B TableSelection.decorateCellsAlternateRow(style: function | str, every?: int, shift?: int) \-> None
+.PP
+Style the cells of every n\-th row. every (default 2) and shift (default 0) pick which: with 2 and 0 the 1st, 3rd, ...; with 2 and 1 the 2nd, 4th, ... style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+.SH METHOD
+.B TableSelection.decorateCellsAlternateColumn(style: function | str, every?: int, shift?: int) \-> None
+.PP
+Style the cells of every n\-th column. every (default 2) and shift (default 0) pick which: with 2 and 0 the 1st, 3rd, ...; with 2 and 1 the 2nd, 4th, ... style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+.SH METHOD
+.B TableSelection.border(border?: str, style?: function | str) \-> None
+.PP
+Draw a border around the selection. border is a border style (default "light"). style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+.SH METHOD
+.B TableSelection.borderLeft(border?: str, style?: function | str) \-> None
+.PP
+Draw the left border of the selection. border is a border style (default "light"). style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+.SH METHOD
+.B TableSelection.borderRight(border?: str, style?: function | str) \-> None
+.PP
+Draw the right border of the selection. border is a border style (default "light"). style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+.SH METHOD
+.B TableSelection.borderTop(border?: str, style?: function | str) \-> None
+.PP
+Draw the top border of the selection. border is a border style (default "light"). style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+.SH METHOD
+.B TableSelection.borderBottom(border?: str, style?: function | str) \-> None
+.PP
+Draw the bottom border of the selection. border is a border style (default "light"). style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+.SH METHOD
+.B TableSelection.separator(border?: str, style?: function | str) \-> None
+.PP
+Draw lines between the selected cells. border is a border style (default "light"). style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+.SH METHOD
+.B TableSelection.separatorVertical(border?: str, style?: function | str) \-> None
+.PP
+Draw vertical lines between the selected cells. border is a border style (default "light"). style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+.SH METHOD
+.B TableSelection.separatorHorizontal(border?: str, style?: function | str) \-> None
+.PP
+Draw horizontal lines between the selected cells. border is a border style (default "light"). style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+.SH CLASS
+.B Tui.Canvas
+.PP
+A drawing area. One terminal cell holds 2 x 4 dots (Braille characters) or 2 x 2 blocks, so the canvas' own coordinates are finer than cells: a canvas of 100 x 100 takes 50 x 25 cells. The last argument of a drawing method is a color, or a cell style dict. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Canvas(width: int, height: int) \-> Canvas
+.PP
+A blank canvas, width x height in dots.
+.SH METHOD
+.B Canvas.close() \-> None
+.PP
+Release the resource now. Safe to call twice.
+.SH METHOD
+.B Canvas.closed() \-> bool
+.PP
+True once the resource was released.
+.SH METHOD
+.B Canvas.width() \-> int
+.PP
+Width in dots.
+.SH METHOD
+.B Canvas.height() \-> int
+.PP
+Height in dots.
+.SH METHOD
+.B Canvas.point(x: int, y: int, on?: bool, style?: Color | str | dict) \-> None
+.PP
+Set (default) or clear one dot.
+.SH METHOD
+.B Canvas.pointToggle(x: int, y: int) \-> None
+.PP
+Flip one dot.
+.SH METHOD
+.B Canvas.pointLine(x1: int, y1: int, x2: int, y2: int, style?: Color | str | dict) \-> None
+.PP
+A line of points.
+.SH METHOD
+.B Canvas.pointCircle(x: int, y: int, radius: int, style?: Color | str | dict, filled?: bool) \-> None
+.PP
+A circle of points around (x, y); filled false (default) draws the outline.
+.SH METHOD
+.B Canvas.pointEllipse(x: int, y: int, radiusX: int, radiusY: int, style?: Color | str | dict, filled?: bool) \-> None
+.PP
+An ellipse of points around (x, y).
+.SH METHOD
+.B Canvas.block(x: int, y: int, on?: bool, style?: Color | str | dict) \-> None
+.PP
+Set (default) or clear one block (half a cell high).
+.SH METHOD
+.B Canvas.blockToggle(x: int, y: int) \-> None
+.PP
+Flip one block (half a cell high).
+.SH METHOD
+.B Canvas.blockLine(x1: int, y1: int, x2: int, y2: int, style?: Color | str | dict) \-> None
+.PP
+A line of blocks.
+.SH METHOD
+.B Canvas.blockCircle(x: int, y: int, radius: int, style?: Color | str | dict, filled?: bool) \-> None
+.PP
+A circle of blocks around (x, y); filled false (default) draws the outline.
+.SH METHOD
+.B Canvas.blockEllipse(x: int, y: int, radiusX: int, radiusY: int, style?: Color | str | dict, filled?: bool) \-> None
+.PP
+An ellipse of blocks around (x, y).
+.SH METHOD
+.B Canvas.text(x: int, y: int, text: str, style?: Color | str | dict) \-> None
+.PP
+Write text; its first character is in the cell that holds dot (x, y).
+.SH METHOD
+.B Canvas.style(x: int, y: int, style: Color | str | dict) \-> None
+.PP
+Change the look of the cell that holds dot (x, y) without changing what is drawn there.
+.SH METHOD
+.B Canvas.cell(x: int, y: int, style: dict) \-> None
+.PP
+Put a whole cell (a cell style dict with "char") at the cell that holds dot (x, y).
+.SH METHOD
+.B Canvas.surface(x: int, y: int, surface: Surface) \-> None
+.PP
+Copy a Surface (a drawn element) onto the canvas, its top left at the cell that holds dot (x, y).
+.SH METHOD
+.B Canvas.cellAt(x: int, y: int) \-> str
+.PP
+The character of the cell with cell coordinates (x, y) (not dots).

@@ -1,0 +1,32 @@
+┌─────┬───┬─────┐
+│Name │Qty│Price│
+╪═════╪═══╪═════╪
+│apple│  3│ 1.20│
+│pear │ 12│ 0.80│
+│plum │  7│ 2.05│
+└─────┴───┴─────┘
+true false true true true true
+╭─┰─╮
+│a╏b│
+┝╍╋╍┥
+│c╏d│
+╰─┸─╯
+true true
+Tui.TableSelection.border: unknown border style 'zigzag', use "light", "dashed", "heavy", "double", "rounded" or "empty"
+true
+Tui.TableSelection.decorateAlternateRow: every must be at least 1
+Tui.Table: expected an Element or a str, got int
+┌────────────────────┐
+│h▄▄▖    ⣀⠤@⢄⡀▄▄▄▄▖⠁▗│
+│▝▄▄▞⠑⠢⢤⡊    ▀████▛▘▖│
+│  ⢀⣀⣀⣀⡇⠈⠑⠢⢄⡀  ⡇     │
+│ ⡎⠁   ⠹⡆   ⠈⠑⡲⢅⡀    │
+│▄⠈⠑⠒⠒⠒⠉▄▄▄▄▄▄▄▄▄▄▄▄▄│
+└────────────────────┘
+40 20 22 7 h @ true true true
+ ┌──┐
+ │AB│
+ └──┘
+Tui.Canvas: width and height must be from 1 to 8000
+true
+true

@@ -1,0 +1,778 @@
+MODULE: Tui
+PURPOSE: Terminal user interfaces (FTXUI): elements laid out in boxes with styles, tables, a drawing canvas, and interactive components driven by keyboard and mouse.
+
+Import:
+    import Tui
+    import * from Tui
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.rgb(red: int, green: int, blue: int) -> Color
+    A color from red, green and blue, each 0 to 255.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.rgba(red: int, green: int, blue: int, alpha: int) -> Color
+    A color with an alpha (0 clear to 255 solid), blended with what is under it.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.hsv(hue: int, saturation: int, value: int) -> Color
+    A color from hue, saturation and value, each 0 to 255.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.hsva(hue: int, saturation: int, value: int, alpha: int) -> Color
+    hsv with an alpha.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.color(name: str) -> Color
+    A color by name ("Red", "GrayDark", "DarkOliveGreen1", "default") or "#rrggbb".
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.color256(index: int) -> Color
+    The palette color with an index from 0 to 255.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.colorNames() -> list[str]
+    Every color name, sorted.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.colorInfo(index: int) -> dict
+    The palette color with an index from 0 to 255: {"name", "red", "green", "blue", "hue", "saturation", "value", "index16"} (index16 is the nearest of the 16 basic colors).
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.interpolate(t: float, from: Color | str, to: Color | str) -> Color
+    The color at t (0 to 1) on the way from one color to another.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.blend(under: Color | str, over: Color | str) -> Color
+    over laid on under, using over's alpha.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.gradient(colors?: list, angle?: float) -> Gradient
+    A gradient through the given colors, evenly spread. angle in degrees: 0 goes left to right, 90 top to bottom.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.draw(element: Element | str, width?: int, height?: int) -> Surface
+    Lay an element out. Without a width or height it takes the room it asks for, at most the terminal's.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.render(element: Element | str, width?: int, height?: int) -> str
+    The element as text with the terminal's color and style codes, ready to print.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.renderText(element: Element | str, width?: int, height?: int) -> str
+    The element as plain text, one line per row, without colors or styles.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.show(element: Element | str) -> None
+    Print the element on the terminal, in the room it asks for.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.terminalSize() -> dict
+    The terminal's {"width", "height"} in cells.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.setFallbackSize(width: int, height: int) -> None
+    The size to assume when the output is not a terminal (a file, a pipe).
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.colorSupport() -> str
+    What the terminal can show: "none", "16", "256" or "truecolor".
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.setColorSupport(level: str) -> None
+    Force the color level: "none", "16", "256" or "truecolor". Colors are then reduced to it.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.quirk(name: str) -> bool
+    A setting of the terminal: "blockCharacters" (it draws the half-block characters), "cursorHiding" (it can hide the cursor), "componentAscii" (components use plain ASCII).
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.setQuirk(name: str, on: bool) -> None
+    Change a setting of the terminal (see quirk).
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.stringWidth(text: str) -> int
+    How many cells a text takes on the terminal (wide characters count 2, combining marks 0).
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.glyphs(text: str) -> list[str]
+    The text split into what the terminal draws as one character each.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.text(text: str) -> Element
+    One line of text.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.vtext(text: str) -> Element
+    Text written top to bottom, one character per row.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.paragraph(text: str, align?: str) -> Element
+    Text that wraps at the width it gets. align is "left" (default), "right", "center" or "justify".
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.separator(style?: str | dict) -> Element
+    A line between the neighbours in a box. style is a border style ("light" default, "dashed", "heavy", "double", "empty", "rounded"), or a cell style dict with "char" for a custom line.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.separatorCharacter(character: str) -> Element
+    A separator made of one repeated character.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.separatorHSelector(left: float, right: float, unselected: Color | str, selected: Color | str) -> Element
+    A horizontal bar with the part from left to right (in cells) drawn in the selected color: the moving underline of a tab row.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.separatorVSelector(up: float, down: float, unselected: Color | str, selected: Color | str) -> Element
+    The vertical form of separatorHSelector.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.gauge(progress: float, direction?: str) -> Element
+    A progress bar filled to progress (0 to 1). direction is where it grows to: "right" (default), "left", "up" or "down".
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.spinner(style: int, frame: int) -> Element
+    One frame of a waiting animation. style picks one of the built-in animations (0 to 21); raise frame on every redraw.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.graph(points: function) -> Element
+    A filled graph. points(width, height) is called when the graph is drawn and returns a list of width ints, each from 0 to height.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.emptyElement() -> Element
+    An element that takes no room.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.filler() -> Element
+    Blank room that takes whatever is spare: put it between two elements to push them apart.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.hbox(children: list) -> Element
+    The children side by side. A str in the list is shown as text.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.vbox(children: list) -> Element
+    The children one under the other.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.dbox(children: list) -> Element
+    The children on top of each other, the last one in front.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.hflow(children: list) -> Element
+    The children side by side, wrapping to the next row when the width is used up.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.vflow(children: list) -> Element
+    The children one under the other, wrapping to the next column.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.flexbox(children: list, config?: dict) -> Element
+    The children laid out like a CSS flexbox. config: "direction" ("row", "rowInversed", "column", "columnInversed"), "wrap" ("wrap", "noWrap", "wrapInversed"), "justify" and "alignContent" ("start", "end", "center", "stretch", "spaceBetween", "spaceAround", "spaceEvenly"), "alignItems" ("start", "end", "center", "stretch"), "gapX", "gapY".
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.gridbox(rows: list[list]) -> Element
+    A grid: a list of rows, each a list of elements. Columns line up.
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.window(title: Element | str, content: Element | str, border?: str) -> Element
+    The content in a border with a title on its top line. border is a border style (default "rounded").
+
+----------------------------------------------------------------------------
+FUNCTION: Tui.canvas(canvas: Canvas) -> Element
+    The canvas, as it is now, as an element.
+
+----------------------------------------------------------------------------
+CLASS: Tui.Color
+    A color: one of the terminal's 16, one of the 256 palette colors, or any red-green-blue value. Where a color is asked, a str also works: a name ("Red", "DarkOliveGreen1", "default") or "#rrggbb". Owns a resource: released by close(), by `delete`, or when the last reference dies.
+
+
+METHOD: Color.close() -> None
+    Release the resource now. Safe to call twice.
+
+
+METHOD: Color.closed() -> bool
+    True once the resource was released.
+
+
+METHOD: Color.equals(other: Color | str) -> bool
+    True when both are the same color.
+
+----------------------------------------------------------------------------
+CLASS: Tui.Gradient
+    A color that changes along a line, for Element.color and Element.bgcolor. Made by Tui.gradient. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+
+
+METHOD: Gradient.close() -> None
+    Release the resource now. Safe to call twice.
+
+
+METHOD: Gradient.closed() -> bool
+    True once the resource was released.
+
+
+METHOD: Gradient.stop(color: Color | str, position?: float) -> None
+    Add a color, at a position from 0 to 1 (without one, the stops are spread evenly).
+
+
+METHOD: Gradient.angle(degrees: float) -> None
+    Turn the gradient.
+
+----------------------------------------------------------------------------
+CLASS: Tui.Surface
+    A grid of character cells: what an element looks like once it is laid out. Made by Tui.draw. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+
+
+METHOD: Surface.close() -> None
+    Release the resource now. Safe to call twice.
+
+
+METHOD: Surface.closed() -> bool
+    True once the resource was released.
+
+
+METHOD: Surface.width() -> int
+    Number of columns.
+
+
+METHOD: Surface.height() -> int
+    Number of rows.
+
+
+METHOD: Surface.text() -> str
+    The cells as plain text.
+
+
+METHOD: Surface.toString() -> str
+    The cells as text with color and style codes.
+
+
+METHOD: Surface.print() -> None
+    Print the cells on the terminal.
+
+
+METHOD: Surface.clear() -> None
+    Empty every cell.
+
+
+METHOD: Surface.cell(x: int, y: int) -> dict
+    One cell: {"char", "color", "bgcolor" (Color objects), "bold", "dim", "italic", "inverted", "underlined", "underlinedDouble", "blink", "strikethrough", "link"}.
+
+
+METHOD: Surface.setCell(x: int, y: int, style: dict) -> None
+    Change one cell: a dict with any of "char", "color", "bgcolor", "bold", "dim", "italic", "inverted", "underlined", "underlinedDouble", "blink", "strikethrough".
+
+----------------------------------------------------------------------------
+CLASS: Tui.Element
+    A piece of what is shown: text, a box of other elements, a border around one. A style method returns a new element, so they chain: Tui.text("hi").bold().color("Red").border(). Use each element in one place only; build another one for a second place. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+
+
+METHOD: Element.close() -> None
+    Release the resource now. Safe to call twice.
+
+
+METHOD: Element.closed() -> bool
+    True once the resource was released.
+
+
+METHOD: Element.bold() -> Element
+    Bold text.
+
+
+METHOD: Element.dim() -> Element
+    Faint text.
+
+
+METHOD: Element.italic() -> Element
+    Italic text.
+
+
+METHOD: Element.inverted() -> Element
+    Text and background colors swapped.
+
+
+METHOD: Element.underlined() -> Element
+    Underlined text.
+
+
+METHOD: Element.underlinedDouble() -> Element
+    Text with a double underline.
+
+
+METHOD: Element.blink() -> Element
+    Blinking text.
+
+
+METHOD: Element.strikethrough() -> Element
+    Text struck through.
+
+
+METHOD: Element.flex() -> Element
+    Grow and shrink with the room in the surrounding box, both ways.
+
+
+METHOD: Element.flexGrow() -> Element
+    Grow into spare room.
+
+
+METHOD: Element.flexShrink() -> Element
+    Shrink when room is short.
+
+
+METHOD: Element.xflex() -> Element
+    flex, across only.
+
+
+METHOD: Element.xflexGrow() -> Element
+    flexGrow, across only.
+
+
+METHOD: Element.xflexShrink() -> Element
+    flexShrink, across only.
+
+
+METHOD: Element.yflex() -> Element
+    flex, down only.
+
+
+METHOD: Element.yflexGrow() -> Element
+    flexGrow, down only.
+
+
+METHOD: Element.yflexShrink() -> Element
+    flexShrink, down only.
+
+
+METHOD: Element.notflex() -> Element
+    Keep the size the element asks for.
+
+
+METHOD: Element.frame() -> Element
+    Show the element through a window that scrolls to the focused part, both ways.
+
+
+METHOD: Element.xframe() -> Element
+    frame, across only.
+
+
+METHOD: Element.yframe() -> Element
+    frame, down only.
+
+
+METHOD: Element.focus() -> Element
+    Mark the element as the one a frame scrolls to.
+
+
+METHOD: Element.vscrollIndicator() -> Element
+    A scroll bar on the right of a frame.
+
+
+METHOD: Element.hscrollIndicator() -> Element
+    A scroll bar under a frame.
+
+
+METHOD: Element.clearUnder() -> Element
+    Erase what was drawn under the element (for layers of a dbox).
+
+
+METHOD: Element.hcenter() -> Element
+    Center across.
+
+
+METHOD: Element.vcenter() -> Element
+    Center down.
+
+
+METHOD: Element.center() -> Element
+    Center both ways.
+
+
+METHOD: Element.alignRight() -> Element
+    Push to the right.
+
+
+METHOD: Element.automerge() -> Element
+    Let the element's border characters join the borders next to them.
+
+
+METHOD: Element.selectionStyleReset() -> Element
+    Show selected text here with the default look.
+
+
+METHOD: Element.nothing() -> Element
+    No change.
+
+
+METHOD: Element.color(color: Color | str | Gradient) -> Element
+    Text color: a Color, a name, "#rrggbb", or a Gradient.
+
+
+METHOD: Element.bgcolor(color: Color | str | Gradient) -> Element
+    Background color: a Color, a name, "#rrggbb", or a Gradient.
+
+
+METHOD: Element.border(style?: str | dict, color?: Color | str) -> Element
+    A border around the element. style is "light" (default), "dashed", "heavy", "double", "rounded" or "empty"; or a cell style dict with "char" to draw the border with one character.
+
+
+METHOD: Element.size(axis: str, constraint: str, cells: int) -> Element
+    Limit the size: axis "width" or "height"; constraint "equal", "lessThan" (at most) or "greaterThan" (at least).
+
+
+METHOD: Element.width(cells: int) -> Element
+    Exactly this many cells wide.
+
+
+METHOD: Element.height(cells: int) -> Element
+    Exactly this many cells high.
+
+
+METHOD: Element.flexFactor(grow: int, shrink: int) -> Element
+    How strongly the element grows into spare room and shrinks when room is short, against its neighbours (1 is the weight of flex).
+
+
+METHOD: Element.flexGrowFactor(grow: int) -> Element
+    How strongly the element grows into spare room.
+
+
+METHOD: Element.flexShrinkFactor(shrink: int) -> Element
+    How strongly the element shrinks when room is short.
+
+
+METHOD: Element.xflexFactor(grow: int, shrink: int) -> Element
+    flexFactor, across only.
+
+
+METHOD: Element.xflexGrowFactor(grow: int) -> Element
+    flexGrowFactor, across only.
+
+
+METHOD: Element.xflexShrinkFactor(shrink: int) -> Element
+    flexShrinkFactor, across only.
+
+
+METHOD: Element.yflexFactor(grow: int, shrink: int) -> Element
+    flexFactor, down only.
+
+
+METHOD: Element.yflexGrowFactor(grow: int) -> Element
+    flexGrowFactor, down only.
+
+
+METHOD: Element.yflexShrinkFactor(shrink: int) -> Element
+    flexShrinkFactor, down only.
+
+
+METHOD: Element.focusCursor(shape: str) -> Element
+    focus, and show the terminal's cursor there: "block", "blockBlinking", "bar", "barBlinking", "underline" or "underlineBlinking".
+
+
+METHOD: Element.focusPosition(x: int, y: int) -> Element
+    Scroll the surrounding frame so that this cell of the element is in view.
+
+
+METHOD: Element.focusPositionRelative(x: float, y: float) -> Element
+    focusPosition with x and y from 0 (start) to 1 (end) of the element.
+
+
+METHOD: Element.hyperlink(url: str) -> Element
+    Make the element a link, in terminals that support links.
+
+
+METHOD: Element.selectionColor(color: Color | str) -> Element
+    Text color of the part the user selects with the mouse.
+
+
+METHOD: Element.selectionForegroundColor(color: Color | str) -> Element
+    Text color of selected text.
+
+
+METHOD: Element.selectionBackgroundColor(color: Color | str) -> Element
+    Background color of selected text.
+
+
+METHOD: Element.selectionStyle(style: dict) -> Element
+    The look of selected text, as a cell style dict.
+
+
+METHOD: Element.styled(style: function | str) -> Element
+    Apply a style given as a function from Element to Element, or as the name of a style method without arguments.
+
+
+METHOD: Element.reflect(box: Box) -> Element
+    Write the element's place into the box every time it is drawn.
+
+
+METHOD: Element.fitSize() -> dict
+    The {"width", "height"} the element asks for, at most the terminal's.
+
+----------------------------------------------------------------------------
+CLASS: Tui.Box
+    Where an element ended up on the surface, in cells. Give it to Element.reflect, draw, then read it: for hit tests with the mouse. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+
+
+CONSTRUCTOR: Tui.Box() -> Box
+    An empty box.
+
+
+METHOD: Box.close() -> None
+    Release the resource now. Safe to call twice.
+
+
+METHOD: Box.closed() -> bool
+    True once the resource was released.
+
+
+METHOD: Box.xMin() -> int
+    Left column.
+
+
+METHOD: Box.xMax() -> int
+    Right column (included).
+
+
+METHOD: Box.yMin() -> int
+    Top row.
+
+
+METHOD: Box.yMax() -> int
+    Bottom row (included).
+
+
+METHOD: Box.contains(x: int, y: int) -> bool
+    True when the cell is inside the box.
+
+
+METHOD: Box.isEmpty() -> bool
+    True when the box holds no cell.
+
+----------------------------------------------------------------------------
+CLASS: Tui.Table
+    A grid of cells with borders, separators and styles for rows, columns and single cells. Select a part, style it, then render(). Owns a resource: released by close(), by `delete`, or when the last reference dies.
+
+
+CONSTRUCTOR: Tui.Table(rows: list[list]) -> Table
+    A table from a list of rows; a cell is a str or an Element.
+
+
+METHOD: Table.close() -> None
+    Release the resource now. Safe to call twice.
+
+
+METHOD: Table.closed() -> bool
+    True once the resource was released.
+
+
+METHOD: Table.selectAll() -> TableSelection
+    The whole table.
+
+
+METHOD: Table.selectCell(column: int, row: int) -> TableSelection
+    One cell. A negative index counts from the end.
+
+
+METHOD: Table.selectRow(row: int) -> TableSelection
+    One row; -1 is the last.
+
+
+METHOD: Table.selectRows(first: int, last: int) -> TableSelection
+    The rows from first to last.
+
+
+METHOD: Table.selectColumn(column: int) -> TableSelection
+    One column; -1 is the last.
+
+
+METHOD: Table.selectColumns(first: int, last: int) -> TableSelection
+    The columns from first to last.
+
+
+METHOD: Table.selectRectangle(firstColumn: int, lastColumn: int, firstRow: int, lastRow: int) -> TableSelection
+    A rectangle of cells.
+
+
+METHOD: Table.render() -> Element
+    The table as an element. Call it once, after all styling.
+
+----------------------------------------------------------------------------
+CLASS: Tui.TableSelection
+    A part of a Table: all of it, a row, a column, a cell or a rectangle. Its methods change how that part looks. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+
+
+METHOD: TableSelection.close() -> None
+    Release the resource now. Safe to call twice.
+
+
+METHOD: TableSelection.closed() -> bool
+    True once the resource was released.
+
+
+METHOD: TableSelection.decorate(style: function | str) -> None
+    Style the selected part as one block (cells, borders and separators). style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+
+
+METHOD: TableSelection.decorateCells(style: function | str) -> None
+    Style every selected cell. style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+
+
+METHOD: TableSelection.decorateBorder(style: function | str) -> None
+    Style the border of the selection. style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+
+
+METHOD: TableSelection.decorateBorderLeft(style: function | str) -> None
+    Style the left border. style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+
+
+METHOD: TableSelection.decorateBorderRight(style: function | str) -> None
+    Style the right border. style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+
+
+METHOD: TableSelection.decorateBorderTop(style: function | str) -> None
+    Style the top border. style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+
+
+METHOD: TableSelection.decorateBorderBottom(style: function | str) -> None
+    Style the bottom border. style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+
+
+METHOD: TableSelection.decorateSeparator(style: function | str) -> None
+    Style the lines between the selected cells. style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+
+
+METHOD: TableSelection.decorateSeparatorVertical(style: function | str) -> None
+    Style the vertical lines between the selected cells. style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+
+
+METHOD: TableSelection.decorateSeparatorHorizontal(style: function | str) -> None
+    Style the horizontal lines between the selected cells. style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+
+
+METHOD: TableSelection.decorateAlternateRow(style: function | str, every?: int, shift?: int) -> None
+    Style every n-th row of the selection as a block. every (default 2) and shift (default 0) pick which: with 2 and 0 the 1st, 3rd, ...; with 2 and 1 the 2nd, 4th, ... style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+
+
+METHOD: TableSelection.decorateAlternateColumn(style: function | str, every?: int, shift?: int) -> None
+    Style every n-th column of the selection as a block. every (default 2) and shift (default 0) pick which: with 2 and 0 the 1st, 3rd, ...; with 2 and 1 the 2nd, 4th, ... style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+
+
+METHOD: TableSelection.decorateCellsAlternateRow(style: function | str, every?: int, shift?: int) -> None
+    Style the cells of every n-th row. every (default 2) and shift (default 0) pick which: with 2 and 0 the 1st, 3rd, ...; with 2 and 1 the 2nd, 4th, ... style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+
+
+METHOD: TableSelection.decorateCellsAlternateColumn(style: function | str, every?: int, shift?: int) -> None
+    Style the cells of every n-th column. every (default 2) and shift (default 0) pick which: with 2 and 0 the 1st, 3rd, ...; with 2 and 1 the 2nd, 4th, ... style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+
+
+METHOD: TableSelection.border(border?: str, style?: function | str) -> None
+    Draw a border around the selection. border is a border style (default "light"). style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+
+
+METHOD: TableSelection.borderLeft(border?: str, style?: function | str) -> None
+    Draw the left border of the selection. border is a border style (default "light"). style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+
+
+METHOD: TableSelection.borderRight(border?: str, style?: function | str) -> None
+    Draw the right border of the selection. border is a border style (default "light"). style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+
+
+METHOD: TableSelection.borderTop(border?: str, style?: function | str) -> None
+    Draw the top border of the selection. border is a border style (default "light"). style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+
+
+METHOD: TableSelection.borderBottom(border?: str, style?: function | str) -> None
+    Draw the bottom border of the selection. border is a border style (default "light"). style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+
+
+METHOD: TableSelection.separator(border?: str, style?: function | str) -> None
+    Draw lines between the selected cells. border is a border style (default "light"). style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+
+
+METHOD: TableSelection.separatorVertical(border?: str, style?: function | str) -> None
+    Draw vertical lines between the selected cells. border is a border style (default "light"). style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+
+
+METHOD: TableSelection.separatorHorizontal(border?: str, style?: function | str) -> None
+    Draw horizontal lines between the selected cells. border is a border style (default "light"). style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+
+----------------------------------------------------------------------------
+CLASS: Tui.Canvas
+    A drawing area. One terminal cell holds 2 x 4 dots (Braille characters) or 2 x 2 blocks, so the canvas' own coordinates are finer than cells: a canvas of 100 x 100 takes 50 x 25 cells. The last argument of a drawing method is a color, or a cell style dict. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+
+
+CONSTRUCTOR: Tui.Canvas(width: int, height: int) -> Canvas
+    A blank canvas, width x height in dots.
+
+
+METHOD: Canvas.close() -> None
+    Release the resource now. Safe to call twice.
+
+
+METHOD: Canvas.closed() -> bool
+    True once the resource was released.
+
+
+METHOD: Canvas.width() -> int
+    Width in dots.
+
+
+METHOD: Canvas.height() -> int
+    Height in dots.
+
+
+METHOD: Canvas.point(x: int, y: int, on?: bool, style?: Color | str | dict) -> None
+    Set (default) or clear one dot.
+
+
+METHOD: Canvas.pointToggle(x: int, y: int) -> None
+    Flip one dot.
+
+
+METHOD: Canvas.pointLine(x1: int, y1: int, x2: int, y2: int, style?: Color | str | dict) -> None
+    A line of points.
+
+
+METHOD: Canvas.pointCircle(x: int, y: int, radius: int, style?: Color | str | dict, filled?: bool) -> None
+    A circle of points around (x, y); filled false (default) draws the outline.
+
+
+METHOD: Canvas.pointEllipse(x: int, y: int, radiusX: int, radiusY: int, style?: Color | str | dict, filled?: bool) -> None
+    An ellipse of points around (x, y).
+
+
+METHOD: Canvas.block(x: int, y: int, on?: bool, style?: Color | str | dict) -> None
+    Set (default) or clear one block (half a cell high).
+
+
+METHOD: Canvas.blockToggle(x: int, y: int) -> None
+    Flip one block (half a cell high).
+
+
+METHOD: Canvas.blockLine(x1: int, y1: int, x2: int, y2: int, style?: Color | str | dict) -> None
+    A line of blocks.
+
+
+METHOD: Canvas.blockCircle(x: int, y: int, radius: int, style?: Color | str | dict, filled?: bool) -> None
+    A circle of blocks around (x, y); filled false (default) draws the outline.
+
+
+METHOD: Canvas.blockEllipse(x: int, y: int, radiusX: int, radiusY: int, style?: Color | str | dict, filled?: bool) -> None
+    An ellipse of blocks around (x, y).
+
+
+METHOD: Canvas.text(x: int, y: int, text: str, style?: Color | str | dict) -> None
+    Write text; its first character is in the cell that holds dot (x, y).
+
+
+METHOD: Canvas.style(x: int, y: int, style: Color | str | dict) -> None
+    Change the look of the cell that holds dot (x, y) without changing what is drawn there.
+
+
+METHOD: Canvas.cell(x: int, y: int, style: dict) -> None
+    Put a whole cell (a cell style dict with "char") at the cell that holds dot (x, y).
+
+
+METHOD: Canvas.surface(x: int, y: int, surface: Surface) -> None
+    Copy a Surface (a drawn element) onto the canvas, its top left at the cell that holds dot (x, y).
+
+
+METHOD: Canvas.cellAt(x: int, y: int) -> str
+    The character of the cell with cell coordinates (x, y) (not dots).

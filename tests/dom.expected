@@ -1,0 +1,123 @@
+true truecolor true
+--- text and border
+┌─────┐
+│hello│
+└─────┘
+--- border styles
+┌─┐┏━┓╔═╗╭─╮┏╍┓***
+│a│┃b┃║c║│d│╏e╏*f*
+└─┘┗━┛╚═╝╰─╯┗╍┛***
+--- hbox with separator and filler
+┌────┬─────────────────╥─────┐
+│left│                 ║right│
+└────┴─────────────────╨─────┘
+--- vbox
+┌──────────┐
+│one       │
+├──────────┤
+│two       │
+│~~~~~~~~~~│
+│three     │
+└──────────┘
+--- window
+╭title─────────╮
+│line 1        │
+│line 2        │
+╰──────────────╯
+--- gauge
+██████
+████████████
+█████████
+--- paragraph left
+the quick brown
+fox jumps over
+the lazy dog
+--- paragraph right
+ the quick brown
+  fox jumps over
+    the lazy dog
+--- paragraph justify
+the quick  brown
+fox  jumps  over
+the lazy dog
+--- vtext
+a
+b
+c
+--- center in a box
+┌─────────┐
+│         │
+│   mid   │
+│         │
+└─────────┘
+--- alignRight, hcenter
+┌───────┐
+│      r│
+│   c   │
+└───────┘
+--- size
+┌─────┐┌─┐
+│x    ││y│
+│     ││ │
+└─────┘└─┘
+--- flex shares
+┌────┐┌────────────┐
+│1   ││2           │
+└────┘└────────────┘
+--- gridbox
+a   bbbc
+dddde  ff
+--- hflow wraps
+aaaabbbb
+ccccdddd
+--- flexbox
+onetwoth
+--- flexbox spaced
+a   b   c
+--- dbox layers
+TOPerneath
+--- frame scrolls to the focus
+┌──────────┐
+│row 4     │
+│row 5     │
+└──────────┘
+--- graph
+┌──────────┐
+│ ▟ ▌▗▌▐ ▟ │
+│▗█▐▌▟▌█▗█▐│
+│▟██▙███▟██│
+└──────────┘
+--- spinner
+|/-
+--- styled by a function and by name
+┌───────┐
+│   f   │
+│      n│
+└───────┘
+4 3 4 ["a", "é", "日"]
+10 1 BdivuUkscL
+B true true true true true true true true false
+true true false true https://example.org true
+true true true false true
+Red1 255 true true
+true false false
+false 3
+Z false true ZdivuUkscL
+true
+true true 3
+0 0
+3 8 1 1 true false
+Tui.text: argument 1 'text' must be str, got int
+Tui.hbox: expected an Element or a str, got int
+Tui.Element.color: unknown color 'nocolor'; use a name from Tui.colorNames(), "#rrggbb", or Tui.rgb(r, g, b)
+Tui.Element.color: '#12' is not a color: write #rrggbb or #rgb
+Tui.Element.border: unknown border style 'wavy', use "light", "dashed", "heavy", "double", "rounded" or "empty"
+Tui.rgb: red must be from 0 to 255, got 300
+Tui.Element.size: unknown axis 'depth', use "width", "height"
+Tui.gauge: unknown direction 'sideways', use "up", "down", "left" or "right"
+Tui.flexbox: "wrap" must be one of "noWrap", "wrap", "wrapInversed"
+Tui.Element.styled: unknown style name 'sparkle'; use a method name of Element that takes no argument ("bold", "center", ...) or a function
+Tui.Surface.cell: cell (9, 9) is outside the 1 x 1 surface
+Tui.paragraph: unknown align 'middle', use "left", "right", "center" or "justify"
+Tui.setColorSupport: level must be "none", "16", "256" or "truecolor", got 'lots'
+Element is closed

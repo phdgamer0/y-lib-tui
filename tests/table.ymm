@@ -1,0 +1,61 @@
+import Tui
+
+define function header(e): {
+    return e.bold().center()
+}
+
+define function main(): {
+    Tui.setFallbackSize(80, 24)
+    let t = Tui.Table([["Name", "Qty", "Price"], ["apple", "3", "1.20"], ["pear", "12", "0.80"], ["plum", "7", "2.05"]])
+    t.selectAll().border("light")
+    t.selectAll().separatorVertical("light")
+    t.selectRow(0).decorateCells(header)
+    t.selectRow(0).borderBottom("double")
+    t.selectColumn(1).decorateCells("alignRight")
+    t.selectColumn(-1).decorateCells("alignRight")
+    t.selectRows(1, -1).decorateCellsAlternateRow("dim", 2, 1)
+    t.selectCell(0, 3).decorate("inverted")
+    let s = Tui.draw(t.render())
+    print(s.text())
+    println(s.cell(1, 1)["bold"], s.cell(1, 3)["bold"], s.cell(1, 5)["dim"], s.cell(1, 3)["dim"], s.cell(1, 6)["inverted"], s.cell(1, 5)["inverted"])
+
+    let t2 = Tui.Table([["a", Tui.text("b").color("Red")], ["c", "d"]])
+    t2.selectAll().border("rounded", "bold")
+    t2.selectAll().separator("dashed")
+    t2.selectRectangle(0, 0, 0, 1).decorateBorderLeft("dim")
+    t2.selectAll().decorateSeparator("dim")
+    t2.selectAll().decorateAlternateColumn("nothing")
+    let s2 = Tui.draw(t2.render())
+    print(s2.text())
+    println(s2.cell(3, 1)["color"].equals("Red"), s2.cell(0, 0)["bold"])
+    try: { t.selectAll().border("zigzag") } catch Error as e do: { println(e.message) }
+    try: { t.selectAll().decorate("glitter") } catch Error as e do: { println(e.message.startswith("Tui.TableSelection.decorate: unknown style name 'glitter'")) }
+    try: { t.selectAll().decorateAlternateRow("bold", 0) } catch Error as e do: { println(e.message) }
+    try: { Tui.Table([[1]]) } catch Error as e do: { println(e.message) }
+
+    let c = Tui.Canvas(40, 20)
+    c.pointLine(0, 0, 39, 19)
+    c.pointCircle(20, 10, 8, "Red")
+    c.blockLine(0, 19, 39, 19, {"color": "Green", "bold": true})
+    c.text(0, 0, "hi", "Yellow")
+    c.point(38, 0)
+    c.point(38, 0, false)
+    c.pointToggle(36, 0)
+    c.blockEllipse(30, 5, 6, 3, "Blue", true)
+    c.pointEllipse(8, 14, 6, 3)
+    c.blockCircle(4, 4, 3)
+    c.block(39, 2)
+    c.blockToggle(39, 4)
+    c.style(0, 0, {"bold": true})
+    c.cell(20, 0, {"char": "@", "color": "Magenta"})
+    let cs = Tui.draw(Tui.canvas(c).border())
+    print(cs.text())
+    println(c.width(), c.height(), cs.width(), cs.height(), c.cellAt(0, 0), c.cellAt(10, 0), cs.cell(1, 1)["bold"], cs.cell(1, 1)["color"].equals("Yellow"), cs.cell(11, 1)["color"].equals("Magenta"))
+    let stamp = Tui.draw(Tui.text("AB").border())
+    let c2 = Tui.Canvas(16, 12)
+    c2.surface(2, 0, stamp)
+    print(Tui.renderText(Tui.canvas(c2)))
+    try: { Tui.Canvas(0, 5) } catch Error as e do: { println(e.message) }
+    try: { c.pointCircle(1, 1, 1, "nocolor") } catch Error as e do: { println(e.message.startswith("Tui.Canvas.circle: unknown color 'nocolor'")) }
+    try: { c.cell(0, 0, {"sparkle": true}) } catch Error as e do: { println(e.message.startswith("Tui.Canvas.cell: bad style entry \"sparkle\"")) }
+}
