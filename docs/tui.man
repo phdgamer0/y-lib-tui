@@ -1,316 +1,264 @@
 .TH TUI 3 "" "y--" "y-- library"
 .SH NAME
-Tui \- Terminal user interfaces (FTXUI): elements laid out in boxes with styles, tables, a drawing canvas, and interactive components driven by keyboard and mouse.
+Tui \- Terminal user interfaces (FTXUI): elements laid out in boxes with styles, tables, a drawing canvas, and interactive components driven by keyboard and mouse, as objects with methods.
 .SH SYNOPSIS
 import Tui
-.SH FUNCTION
-.B Tui.rgb(red: int, green: int, blue: int) \-> Color
-.PP
-A color from red, green and blue, each 0 to 255.
-.SH FUNCTION
-.B Tui.rgba(red: int, green: int, blue: int, alpha: int) \-> Color
-.PP
-A color with an alpha (0 clear to 255 solid), blended with what is under it.
-.SH FUNCTION
-.B Tui.hsv(hue: int, saturation: int, value: int) \-> Color
-.PP
-A color from hue, saturation and value, each 0 to 255.
-.SH FUNCTION
-.B Tui.hsva(hue: int, saturation: int, value: int, alpha: int) \-> Color
-.PP
-hsv with an alpha.
-.SH FUNCTION
-.B Tui.color(name: str) \-> Color
-.PP
-A color by name ("Red", "GrayDark", "DarkOliveGreen1", "default") or "#rrggbb".
-.SH FUNCTION
-.B Tui.color256(index: int) \-> Color
-.PP
-The palette color with an index from 0 to 255.
-.SH FUNCTION
-.B Tui.colorNames() \-> list[str]
-.PP
-Every color name, sorted.
-.SH FUNCTION
-.B Tui.colorInfo(index: int) \-> dict
-.PP
-The palette color with an index from 0 to 255: {"name", "red", "green", "blue", "hue", "saturation", "value", "index16"} (index16 is the nearest of the 16 basic colors).
-.SH FUNCTION
-.B Tui.interpolate(t: float, from: Color | str, to: Color | str) \-> Color
-.PP
-The color at t (0 to 1) on the way from one color to another.
-.SH FUNCTION
-.B Tui.blend(under: Color | str, over: Color | str) \-> Color
-.PP
-over laid on under, using over's alpha.
-.SH FUNCTION
-.B Tui.gradient(colors?: list, angle?: float) \-> Gradient
-.PP
-A gradient through the given colors, evenly spread. angle in degrees: 0 goes left to right, 90 top to bottom.
-.SH FUNCTION
-.B Tui.draw(element: Element | str, width?: int, height?: int) \-> Surface
-.PP
-Lay an element out. Without a width or height it takes the room it asks for, at most the terminal's.
-.SH FUNCTION
-.B Tui.render(element: Element | str, width?: int, height?: int) \-> str
-.PP
-The element as text with the terminal's color and style codes, ready to print.
-.SH FUNCTION
-.B Tui.renderText(element: Element | str, width?: int, height?: int) \-> str
-.PP
-The element as plain text, one line per row, without colors or styles.
-.SH FUNCTION
-.B Tui.show(element: Element | str) \-> None
-.PP
-Print the element on the terminal, in the room it asks for.
-.SH FUNCTION
-.B Tui.terminalSize() \-> dict
-.PP
-The terminal's {"width", "height"} in cells.
-.SH FUNCTION
-.B Tui.setFallbackSize(width: int, height: int) \-> None
-.PP
-The size to assume when the output is not a terminal (a file, a pipe).
-.SH FUNCTION
-.B Tui.colorSupport() \-> str
-.PP
-What the terminal can show: "none", "16", "256" or "truecolor".
-.SH FUNCTION
-.B Tui.setColorSupport(level: str) \-> None
-.PP
-Force the color level: "none", "16", "256" or "truecolor". Colors are then reduced to it.
-.SH FUNCTION
-.B Tui.quirk(name: str) \-> bool
-.PP
-A setting of the terminal: "blockCharacters" (it draws the half\-block characters), "cursorHiding" (it can hide the cursor), "componentAscii" (components use plain ASCII).
-.SH FUNCTION
-.B Tui.setQuirk(name: str, on: bool) \-> None
-.PP
-Change a setting of the terminal (see quirk).
-.SH FUNCTION
-.B Tui.stringWidth(text: str) \-> int
-.PP
-How many cells a text takes on the terminal (wide characters count 2, combining marks 0).
-.SH FUNCTION
-.B Tui.glyphs(text: str) \-> list[str]
-.PP
-The text split into what the terminal draws as one character each.
-.SH FUNCTION
-.B Tui.text(text: str) \-> Element
-.PP
-One line of text.
-.SH FUNCTION
-.B Tui.vtext(text: str) \-> Element
-.PP
-Text written top to bottom, one character per row.
-.SH FUNCTION
-.B Tui.paragraph(text: str, align?: str) \-> Element
-.PP
-Text that wraps at the width it gets. align is "left" (default), "right", "center" or "justify".
-.SH FUNCTION
-.B Tui.separator(style?: str | dict) \-> Element
-.PP
-A line between the neighbours in a box. style is a border style ("light" default, "dashed", "heavy", "double", "empty", "rounded"), or a cell style dict with "char" for a custom line.
-.SH FUNCTION
-.B Tui.separatorCharacter(character: str) \-> Element
-.PP
-A separator made of one repeated character.
-.SH FUNCTION
-.B Tui.separatorHSelector(left: float, right: float, unselected: Color | str, selected: Color | str) \-> Element
-.PP
-A horizontal bar with the part from left to right (in cells) drawn in the selected color: the moving underline of a tab row.
-.SH FUNCTION
-.B Tui.separatorVSelector(up: float, down: float, unselected: Color | str, selected: Color | str) \-> Element
-.PP
-The vertical form of separatorHSelector.
-.SH FUNCTION
-.B Tui.gauge(progress: float, direction?: str) \-> Element
-.PP
-A progress bar filled to progress (0 to 1). direction is where it grows to: "right" (default), "left", "up" or "down".
-.SH FUNCTION
-.B Tui.spinner(style: int, frame: int) \-> Element
-.PP
-One frame of a waiting animation. style picks one of the built\-in animations (0 to 21); raise frame on every redraw.
-.SH FUNCTION
-.B Tui.graph(points: function) \-> Element
-.PP
-A filled graph. points(width, height) is called when the graph is drawn and returns a list of width ints, each from 0 to height.
-.SH FUNCTION
-.B Tui.emptyElement() \-> Element
-.PP
-An element that takes no room.
-.SH FUNCTION
-.B Tui.filler() \-> Element
-.PP
-Blank room that takes whatever is spare: put it between two elements to push them apart.
-.SH FUNCTION
-.B Tui.hbox(children: list) \-> Element
-.PP
-The children side by side. A str in the list is shown as text.
-.SH FUNCTION
-.B Tui.vbox(children: list) \-> Element
-.PP
-The children one under the other.
-.SH FUNCTION
-.B Tui.dbox(children: list) \-> Element
-.PP
-The children on top of each other, the last one in front.
-.SH FUNCTION
-.B Tui.hflow(children: list) \-> Element
-.PP
-The children side by side, wrapping to the next row when the width is used up.
-.SH FUNCTION
-.B Tui.vflow(children: list) \-> Element
-.PP
-The children one under the other, wrapping to the next column.
-.SH FUNCTION
-.B Tui.flexbox(children: list, config?: dict) \-> Element
-.PP
-The children laid out like a CSS flexbox. config: "direction" ("row", "rowInversed", "column", "columnInversed"), "wrap" ("wrap", "noWrap", "wrapInversed"), "justify" and "alignContent" ("start", "end", "center", "stretch", "spaceBetween", "spaceAround", "spaceEvenly"), "alignItems" ("start", "end", "center", "stretch"), "gapX", "gapY".
-.SH FUNCTION
-.B Tui.gridbox(rows: list[list]) \-> Element
-.PP
-A grid: a list of rows, each a list of elements. Columns line up.
-.SH FUNCTION
-.B Tui.window(title: Element | str, content: Element | str, border?: str) \-> Element
-.PP
-The content in a border with a title on its top line. border is a border style (default "rounded").
-.SH FUNCTION
-.B Tui.canvas(canvas: Canvas | function, width?: int, height?: int) \-> Element
-.PP
-A canvas as an element. Given a Canvas: as it is now. Given a function: draw(canvas) is called at every redraw with a blank Canvas of the room the element gets (or width x height dots), so the picture follows the size of the window.
-.SH FUNCTION
-.B Tui.key(name: str) \-> Event
-.PP
-The event of a key: one character ("a", "é"), or a name: "Return", "Escape", "Tab", "TabReverse", "Backspace", "Delete", "Insert", "Home", "End", "PageUp", "PageDown", "ArrowUp" (also Down, Left, Right, each with a Ctrl form such as "ArrowUpCtrl"), "F1" to "F12", "CtrlA" to "CtrlZ", "AltA" to "AltZ", "CtrlAltA" to "CtrlAltZ", "Custom".
-.SH FUNCTION
-.B Tui.mouse(x: int, y: int, button?: str, motion?: str, shift?: bool, meta?: bool, control?: bool) \-> Event
-.PP
-A mouse event at a cell: button default "left", motion default "pressed".
-.SH FUNCTION
-.B Tui.vertical(children: list[Component], selected?: int) \-> Component
-.PP
-The children one under the other; the arrow keys Up and Down (and Tab) move between them. selected is the child that has the focus.
-.SH FUNCTION
-.B Tui.horizontal(children: list[Component], selected?: int) \-> Component
+.SH ENUM
+.B Tui.BorderStyle
+.PP
+The line a border or separator is drawn with. Members: LIGHT = 0, DASHED = 1, HEAVY = 2, DOUBLE = 3, ROUNDED = 4, EMPTY = 5
+.SH ENUM
+.B Tui.Direction
+.PP
+Where something grows to or moves towards. Members: UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3
+.SH ENUM
+.B Tui.Align
+.PP
+How a paragraph lines up its rows. Members: LEFT = 0, RIGHT = 1, CENTER = 2, JUSTIFY = 3
+.SH ENUM
+.B Tui.Axis
+.PP
+Across (WIDTH) or down (HEIGHT), for Element.size. Members: WIDTH = 0, HEIGHT = 1
+.SH ENUM
+.B Tui.Constraint
+.PP
+How Element.size limits a size: LESS_THAN is at most, GREATER_THAN at least. Members: LESS_THAN = 0, EQUAL = 1, GREATER_THAN = 2
+.SH ENUM
+.B Tui.FlexDirection
 .PP
-The children side by side; the arrow keys Left and Right (and Tab) move between them.
-.SH FUNCTION
-.B Tui.tab(children: list[Component], selected?: int) \-> Component
+The main axis of a Flexbox. Members: ROW = 0, ROW_INVERSED = 1, COLUMN = 2, COLUMN_INVERSED = 3
+.SH ENUM
+.B Tui.FlexWrap
 .PP
-Only the selected child is shown and gets the events: the pages of a tab view. Change the page with setSelected.
-.SH FUNCTION
-.B Tui.stacked(children: list[Component]) \-> Component
+Whether a Flexbox wraps its children onto more lines. Members: NO_WRAP = 0, WRAP = 1, WRAP_INVERSED = 2
+.SH ENUM
+.B Tui.Justify
 .PP
-The children on top of each other, the first one in front and first to get the events: for floating windows.
-.SH FUNCTION
-.B Tui.button(label: str, onClick: function, options?: dict) \-> Component
+How a Flexbox places its children along the main axis. Members: START = 0, END = 1, CENTER = 2, STRETCH = 3, SPACE_BETWEEN = 4, SPACE_AROUND = 5, SPACE_EVENLY = 6
+.SH ENUM
+.B Tui.AlignItems
 .PP
-A button; onClick() runs on Return or a mouse click. options: "style" ("simple" default, "ascii", "border", "animated"), for the animated style the colors "background", "foreground", "backgroundActive", "foregroundActive"; "transform" (a function that draws the button from {"label", "state", "active", "focused", "index"}).
-.SH FUNCTION
-.B Tui.checkbox(label: str, checked?: bool, options?: dict) \-> Component
+How a Flexbox places its children across the main axis. Members: START = 0, END = 1, CENTER = 2, STRETCH = 3
+.SH ENUM
+.B Tui.AlignContent
 .PP
-A box the user ticks with Space, Return or the mouse. options: "onChange" (a function called after a change), "transform".
-.SH FUNCTION
-.B Tui.input(text?: str, placeholder?: str, options?: dict) \-> Component
+How a Flexbox places its lines when it has spare room across. Members: START = 0, END = 1, CENTER = 2, STRETCH = 3, SPACE_BETWEEN = 4, SPACE_AROUND = 5, SPACE_EVENLY = 6
+.SH ENUM
+.B Tui.CursorShape
 .PP
-A field the user types into. options: "password" (show stars), "multiline" (default true; false makes Return call onEnter only), "insert" (default true; false overtypes), "onChange", "onEnter" (functions), "style" ("default" or "spacious"), "transform" (a function that draws the field from {"element", "hovered", "focused", "isPlaceholder"}).
-.SH FUNCTION
-.B Tui.menu(entries: list[str], selected?: int, options?: dict) \-> Component
+The terminal cursor. Members: HIDDEN = 0, BLOCK_BLINKING = 1, BLOCK = 2, UNDERLINE_BLINKING = 3, UNDERLINE = 4, BAR_BLINKING = 5, BAR = 6
+.SH ENUM
+.B Tui.ColorSupport
 .PP
-A list to pick one entry from with the arrow keys or the mouse. options: "style" ("vertical" default, "horizontal", "verticalAnimated", "horizontalAnimated", "toggle"), "onChange" (the selection moved), "onEnter" (Return was pressed), "transform" (draws one entry), "direction", "prefix", "infix", "postfix" (functions that return an Element put before the entries, between two entries, after them), "foregroundColors" and "backgroundColors" ([inactive, active], faded between), and the moving underline: "underline" (bool), "underlineColor", "underlineColorInactive", "animationSeconds", "easing", "leaderEasing", "followerEasing".
-.SH FUNCTION
-.B Tui.menuEntry(label: str, options?: dict) \-> Component
+How many colors a terminal shows. Members: NONE = 0, COLORS_16 = 1, COLORS_256 = 2, TRUE_COLOR = 3
+.SH ENUM
+.B Tui.ColorKind
 .PP
-One entry to put in a vertical or horizontal container, for a menu built by hand (with separators or other components between the entries). options: "transform", "foregroundColors" and "backgroundColors" ([inactive, active]).
-.SH FUNCTION
-.B Tui.radiobox(entries: list[str], selected?: int, options?: dict) \-> Component
+What a Color is: DEFAULT (the terminal's own), BASIC (one of its 16), PALETTE (one of 256), RGB (any red\-green\-blue). Members: DEFAULT = 0, BASIC = 1, PALETTE = 2, RGB = 3
+.SH ENUM
+.B Tui.Quirk
 .PP
-A list of round boxes, one of them marked. options: "onChange", "transform".
-.SH FUNCTION
-.B Tui.dropdown(entries: list[str], selected?: int, options?: dict) \-> Component
+A setting of the terminal: BLOCK_CHARACTERS (it draws the half\-block characters), CURSOR_HIDING (it can hide the cursor), COMPONENT_ASCII (components use plain ASCII). Members: BLOCK_CHARACTERS = 0, CURSOR_HIDING = 1, COMPONENT_ASCII = 2
+.SH ENUM
+.B Tui.AppMode
 .PP
-A closed line showing the picked entry, which opens into a list. options: "onChange", "open" (start open), "transform" (a function that draws it from (open, title Element, list Element)).
-.SH FUNCTION
-.B Tui.toggle(entries: list[str], selected?: int) \-> Component
+How an App uses the terminal: FULLSCREEN (the whole terminal, on the alternate screen), FULLSCREEN_PRIMARY (the whole terminal, drawn on the normal screen), FIT_COMPONENT (as much room as the component asks, below the prompt), TERMINAL_OUTPUT (the terminal's width, as high as the component), FIXED (width x height cells). Members: FULLSCREEN = 0, FULLSCREEN_PRIMARY = 1, FIT_COMPONENT = 2, TERMINAL_OUTPUT = 3, FIXED = 4
+.SH ENUM
+.B Tui.ButtonStyle
 .PP
-The entries on one line, one of them picked: a switch between a few choices.
-.SH FUNCTION
-.B Tui.slider(value: num, min: num, max: num, step?: num, options?: dict) \-> Component
+The look of a Button. Members: SIMPLE = 0, ASCII = 1, BORDER = 2, ANIMATED = 3
+.SH ENUM
+.B Tui.InputStyle
 .PP
-A bar the user moves with the arrow keys or the mouse. With int arguments the value is an int, else a float. step defaults to a 20th of the range. options: "direction" (default "right"), "colorActive", "colorInactive", "onChange".
-.SH FUNCTION
-.B Tui.resizableSplit(main: Component, back: Component, side: str, size?: int, options?: dict) \-> Component
+The look of an Input. Members: PLAIN = 0, SPACIOUS = 1
+.SH ENUM
+.B Tui.MenuStyle
 .PP
-Two components with a divider the user drags with the mouse. main sits on side ("left", "right", "up", "down") and is size cells big (default 20 across, 10 down). options: "min", "max" (limits of size), "separator" (a function that returns the divider Element).
-.SH FUNCTION
-.B Tui.collapsible(label: str, child: Component, open?: bool) \-> Component
+The look of a Menu. Members: VERTICAL = 0, HORIZONTAL = 1, VERTICAL_ANIMATED = 2, HORIZONTAL_ANIMATED = 3, TOGGLE = 4
+.SH ENUM
+.B Tui.MouseButton
 .PP
-A line with the label that shows or hides the child when the user activates it.
-.SH FUNCTION
-.B Tui.maybe(child: Component, shown: bool | function) \-> Component
+A mouse button, or the wheel. Members: LEFT = 0, MIDDLE = 1, RIGHT = 2, NONE = 3, WHEEL_UP = 4, WHEEL_DOWN = 5, WHEEL_LEFT = 6, WHEEL_RIGHT = 7
+.SH ENUM
+.B Tui.MouseMotion
 .PP
-The child, shown and active only while shown is true. shown is a bool (change it with setShown) or a function called at every draw.
-.SH FUNCTION
-.B Tui.modal(main: Component, dialog: Component, shown?: bool) \-> Component
+What the mouse did. Members: RELEASED = 0, PRESSED = 1, MOVED = 2
+.SH ENUM
+.B Tui.Modifier
 .PP
-main, with dialog drawn centered over it and taking all events while shown is true (change it with setShown).
-.SH FUNCTION
-.B Tui.hoverable(child: Component, onChange?: function) \-> Component
+Keys held during a mouse event; combine them as separate arguments. Members: SHIFT = 1, META = 2, CONTROL = 4
+.SH ENUM
+.B Tui.EventKind
 .PP
-The child, with knowledge of the mouse being over it: read it with hovered(), or get onChange(bool) at every change.
-.SH FUNCTION
-.B Tui.floatingWindow(inner: Component, options?: dict) \-> Component
+What an Event is: KEY (a special key), CHARACTER (a typed character), MOUSE, or OTHER (answers of the terminal about itself). Members: KEY = 0, CHARACTER = 1, MOUSE = 2, OTHER = 3
+.SH ENUM
+.B Tui.Key
 .PP
-A window the user can drag and resize with the mouse; put several in Tui.stacked. options: "title", "left", "top", "width", "height" (cells), "resizeLeft", "resizeRight", "resizeTop", "resizeDown" (bools, default true), "render" (a function that draws it from {"inner", "title", "active", "drag", "resize", "hoverLeft", "hoverRight", "hoverTop", "hoverDown"}).
-.SH FUNCTION
-.B Tui.renderer(draw: function, child?: Component) \-> Component
+A special key (not a typed character), for Event and for driving a component without a terminal. NONE is for an Event that is not one of these. Members: NONE = 0, ARROW_LEFT = 1, ARROW_RIGHT = 2, ARROW_UP = 3, ARROW_DOWN = 4, CTRL_ARROW_LEFT = 5, CTRL_ARROW_RIGHT = 6, CTRL_ARROW_UP = 7, CTRL_ARROW_DOWN = 8, BACKSPACE = 9, DELETE = 10, RETURN = 11, ESCAPE = 12, TAB = 13, TAB_REVERSE = 14, INSERT = 15, HOME = 16, END = 17, PAGE_UP = 18, PAGE_DOWN = 19, F1 = 20, F2 = 21, F3 = 22, F4 = 23, F5 = 24, F6 = 25, F7 = 26, F8 = 27, F9 = 28, F10 = 29, F11 = 30, F12 = 31, CUSTOM = 32, CTRL_A = 33, ALT_A = 34, CTRL_ALT_A = 35, CTRL_B = 36, ALT_B = 37, CTRL_ALT_B = 38, CTRL_C = 39, ALT_C = 40, CTRL_ALT_C = 41, CTRL_D = 42, ALT_D = 43, CTRL_ALT_D = 44, CTRL_E = 45, ALT_E = 46, CTRL_ALT_E = 47, CTRL_F = 48, ALT_F = 49, CTRL_ALT_F = 50, CTRL_G = 51, ALT_G = 52, CTRL_ALT_G = 53, CTRL_H = 54, ALT_H = 55, CTRL_ALT_H = 56, CTRL_I = 57, ALT_I = 58, CTRL_ALT_I = 59, CTRL_J = 60, ALT_J = 61, CTRL_ALT_J = 62, CTRL_K = 63, ALT_K = 64, CTRL_ALT_K = 65, CTRL_L = 66, ALT_L = 67, CTRL_ALT_L = 68, CTRL_M = 69, ALT_M = 70, CTRL_ALT_M = 71, CTRL_N = 72, ALT_N = 73, CTRL_ALT_N = 74, CTRL_O = 75, ALT_O = 76, CTRL_ALT_O = 77, CTRL_P = 78, ALT_P = 79, CTRL_ALT_P = 80, CTRL_Q = 81, ALT_Q = 82, CTRL_ALT_Q = 83, CTRL_R = 84, ALT_R = 85, CTRL_ALT_R = 86, CTRL_S = 87, ALT_S = 88, CTRL_ALT_S = 89, CTRL_T = 90, ALT_T = 91, CTRL_ALT_T = 92, CTRL_U = 93, ALT_U = 94, CTRL_ALT_U = 95, CTRL_V = 96, ALT_V = 97, CTRL_ALT_V = 98, CTRL_W = 99, ALT_W = 100, CTRL_ALT_W = 101, CTRL_X = 102, ALT_X = 103, CTRL_ALT_X = 104, CTRL_Y = 105, ALT_Y = 106, CTRL_ALT_Y = 107, CTRL_Z = 108, ALT_Z = 109, CTRL_ALT_Z = 110
+.SH ENUM
+.B Tui.Easing
 .PP
-A component drawn by a y\-\- function. With a child: draw() returns the Element (usually built around child.render()), and the child gets the events. Without: draw(focused) returns the Element, and the component can take the focus.
-.SH FUNCTION
-.B Tui.catchEvent(child: Component, handler: function) \-> Component
+A curve that says how far a movement is after a share of its time. Members: LINEAR = 0, QUADRATIC_IN = 1, QUADRATIC_OUT = 2, QUADRATIC_IN_OUT = 3, CUBIC_IN = 4, CUBIC_OUT = 5, CUBIC_IN_OUT = 6, QUARTIC_IN = 7, QUARTIC_OUT = 8, QUARTIC_IN_OUT = 9, QUINTIC_IN = 10, QUINTIC_OUT = 11, QUINTIC_IN_OUT = 12, SINE_IN = 13, SINE_OUT = 14, SINE_IN_OUT = 15, CIRCULAR_IN = 16, CIRCULAR_OUT = 17, CIRCULAR_IN_OUT = 18, EXPONENTIAL_IN = 19, EXPONENTIAL_OUT = 20, EXPONENTIAL_IN_OUT = 21, ELASTIC_IN = 22, ELASTIC_OUT = 23, ELASTIC_IN_OUT = 24, BACK_IN = 25, BACK_OUT = 26, BACK_IN_OUT = 27, BOUNCE_IN = 28, BOUNCE_OUT = 29, BOUNCE_IN_OUT = 30
+.SH ENUM
+.B Tui.Palette
 .PP
-The child, with handler(event) asked first about every event: true means the event is used up, false passes it on to the child.
-.SH FUNCTION
-.B Tui.custom(parts: dict) \-> Component
+The 256 colors of the terminal palette (the first 16 follow the terminal's own theme). Where a color is asked, a member works, or Color.palette(member). Members: BLACK = 0, RED = 1, GREEN = 2, YELLOW = 3, BLUE = 4, MAGENTA = 5, CYAN = 6, GRAY_LIGHT = 7, GRAY_DARK = 8, RED_LIGHT = 9, GREEN_LIGHT = 10, YELLOW_LIGHT = 11, BLUE_LIGHT = 12, MAGENTA_LIGHT = 13, CYAN_LIGHT = 14, WHITE = 15, GREY0 = 16, NAVY_BLUE = 17, DARK_BLUE = 18, BLUE3 = 19, BLUE3_BIS = 20, BLUE1 = 21, DARK_GREEN = 22, DEEP_SKY_BLUE4 = 23, DEEP_SKY_BLUE4_BIS = 24, DEEP_SKY_BLUE4_TER = 25, DODGER_BLUE3 = 26, DODGER_BLUE2 = 27, GREEN4 = 28, SPRING_GREEN4 = 29, TURQUOISE4 = 30, DEEP_SKY_BLUE3 = 31, DEEP_SKY_BLUE3_BIS = 32, DODGER_BLUE1 = 33, GREEN3 = 34, SPRING_GREEN3 = 35, DARK_CYAN = 36, LIGHT_SEA_GREEN = 37, DEEP_SKY_BLUE2 = 38, DEEP_SKY_BLUE1 = 39, GREEN3_BIS = 40, SPRING_GREEN3_BIS = 41, SPRING_GREEN2 = 42, CYAN3 = 43, DARK_TURQUOISE = 44, TURQUOISE2 = 45, GREEN1 = 46, SPRING_GREEN2_BIS = 47, SPRING_GREEN1 = 48, MEDIUM_SPRING_GREEN = 49, CYAN2 = 50, CYAN1 = 51, DARK_RED = 52, DEEP_PINK4_TER = 53, PURPLE4 = 54, PURPLE4_BIS = 55, PURPLE3 = 56, BLUE_VIOLET = 57, ORANGE4 = 58, GREY37 = 59, MEDIUM_PURPLE4 = 60, SLATE_BLUE3 = 61, SLATE_BLUE3_BIS = 62, ROYAL_BLUE1 = 63, CHARTREUSE4 = 64, DARK_SEA_GREEN4 = 65, PALE_TURQUOISE4 = 66, STEEL_BLUE = 67, STEEL_BLUE3 = 68, CORNFLOWER_BLUE = 69, CHARTREUSE3 = 70, DARK_SEA_GREEN4_BIS = 71, CADET_BLUE = 72, CADET_BLUE_BIS = 73, SKY_BLUE3 = 74, STEEL_BLUE1 = 75, CHARTREUSE3_BIS = 76, PALE_GREEN3_BIS = 77, SEA_GREEN3 = 78, AQUAMARINE3 = 79, MEDIUM_TURQUOISE = 80, STEEL_BLUE1_BIS = 81, CHARTREUSE2_BIS = 82, SEA_GREEN2 = 83, SEA_GREEN1 = 84, SEA_GREEN1_BIS = 85, AQUAMARINE1_BIS = 86, DARK_SLATE_GRAY2 = 87, DARK_RED_BIS = 88, DEEP_PINK4_BIS = 89, DARK_MAGENTA = 90, DARK_MAGENTA_BIS = 91, DARK_VIOLET_BIS = 92, PURPLE_BIS = 93, ORANGE4_BIS = 94, LIGHT_PINK4 = 95, PLUM4 = 96, MEDIUM_PURPLE3 = 97, MEDIUM_PURPLE3_BIS = 98, SLATE_BLUE1 = 99, YELLOW4 = 100, WHEAT4 = 101, GREY53 = 102, LIGHT_SLATE_GREY = 103, MEDIUM_PURPLE = 104, LIGHT_SLATE_BLUE = 105, YELLOW4_BIS = 106, DARK_OLIVE_GREEN3 = 107, DARK_SEA_GREEN = 108, LIGHT_SKY_BLUE3 = 109, LIGHT_SKY_BLUE3_BIS = 110, SKY_BLUE2 = 111, CHARTREUSE2 = 112, DARK_OLIVE_GREEN3_BIS = 113, PALE_GREEN3 = 114, DARK_SEA_GREEN3 = 115, DARK_SLATE_GRAY3 = 116, SKY_BLUE1 = 117, CHARTREUSE1 = 118, LIGHT_GREEN = 119, LIGHT_GREEN_BIS = 120, PALE_GREEN1 = 121, AQUAMARINE1 = 122, DARK_SLATE_GRAY1 = 123, RED3 = 124, DEEP_PINK4 = 125, MEDIUM_VIOLET_RED = 126, MAGENTA3 = 127, DARK_VIOLET = 128, PURPLE = 129, DARK_ORANGE3 = 130, INDIAN_RED = 131, HOT_PINK3 = 132, MEDIUM_ORCHID3 = 133, MEDIUM_ORCHID = 134, MEDIUM_PURPLE2 = 135, DARK_GOLDENROD = 136, LIGHT_SALMON3 = 137, ROSY_BROWN = 138, GREY63 = 139, MEDIUM_PURPLE2_BIS = 140, MEDIUM_PURPLE1 = 141, GOLD3 = 142, DARK_KHAKI = 143, NAVAJO_WHITE3 = 144, GREY69 = 145, LIGHT_STEEL_BLUE3 = 146, LIGHT_STEEL_BLUE = 147, YELLOW3 = 148, DARK_OLIVE_GREEN3_TER = 149, DARK_SEA_GREEN3_BIS = 150, DARK_SEA_GREEN2 = 151, LIGHT_CYAN3 = 152, LIGHT_SKY_BLUE1 = 153, GREEN_YELLOW = 154, DARK_OLIVE_GREEN2 = 155, PALE_GREEN1_BIS = 156, DARK_SEA_GREEN2_BIS = 157, DARK_SEA_GREEN1 = 158, PALE_TURQUOISE1 = 159, RED3_BIS = 160, DEEP_PINK3 = 161, DEEP_PINK3_BIS = 162, MAGENTA3_BIS = 163, MAGENTA3_TER = 164, MAGENTA2 = 165, DARK_ORANGE3_BIS = 166, INDIAN_RED_BIS = 167, HOT_PINK3_BIS = 168, HOT_PINK2 = 169, ORCHID = 170, MEDIUM_ORCHID1 = 171, ORANGE3 = 172, LIGHT_SALMON3_2 = 173, LIGHT_PINK3 = 174, PINK3 = 175, PLUM3 = 176, VIOLET = 177, GOLD3_BIS = 178, LIGHT_GOLDENROD3 = 179, TAN = 180, MISTY_ROSE3 = 181, THISTLE3 = 182, PLUM2 = 183, YELLOW3_BIS = 184, KHAKI3 = 185, LIGHT_GOLDENROD2 = 186, LIGHT_YELLOW3 = 187, GREY84 = 188, LIGHT_STEEL_BLUE1 = 189, YELLOW2 = 190, DARK_OLIVE_GREEN1 = 191, DARK_OLIVE_GREEN1_BIS = 192, DARK_SEA_GREEN1_BIS = 193, HONEYDEW2 = 194, LIGHT_CYAN1_BIS = 195, RED1 = 196, DEEP_PINK2 = 197, DEEP_PINK1 = 198, DEEP_PINK1_BIS = 199, MAGENTA2_BIS = 200, MAGENTA1 = 201, ORANGE_RED1 = 202, INDIAN_RED1 = 203, INDIAN_RED1_BIS = 204, HOT_PINK = 205, HOT_PINK_BIS = 206, MEDIUM_ORCHID1_BIS = 207, DARK_ORANGE = 208, SALMON1 = 209, LIGHT_CORAL = 210, PALE_VIOLET_RED1 = 211, ORCHID2 = 212, ORCHID1 = 213, ORANGE1 = 214, SANDY_BROWN = 215, LIGHT_SALMON1 = 216, LIGHT_PINK1 = 217, PINK1 = 218, PLUM1 = 219, GOLD1 = 220, LIGHT_GOLDENROD2_BIS = 221, LIGHT_GOLDENROD2_TER = 222, NAVAJO_WHITE1 = 223, MISTY_ROSE1 = 224, THISTLE1 = 225, YELLOW1 = 226, LIGHT_GOLDENROD1 = 227, KHAKI1 = 228, WHEAT1 = 229, CORNSILK1 = 230, GREY100 = 231, GREY3 = 232, GREY7 = 233, GREY11 = 234, GREY15 = 235, GREY19 = 236, GREY23 = 237, GREY27 = 238, GREY30 = 239, GREY35 = 240, GREY39 = 241, GREY42 = 242, GREY46 = 243, GREY50 = 244, GREY54 = 245, GREY58 = 246, GREY62 = 247, GREY66 = 248, GREY70 = 249, GREY74 = 250, GREY78 = 251, GREY82 = 252, GREY85 = 253, GREY89 = 254, GREY93 = 255
+.SH ENUM
+.B Tui.Style
 .PP
-A component whose behaviour is written in y\-\-. parts: "render" (a function (focused) that returns the Element), "event" (a function (event) that returns true when it used the event), "animation" (a function (seconds) called while an animation runs), "focusable" (default true), "children" (a list of components that get the events the event function leaves).
-.SH FUNCTION
-.B Tui.easings() \-> list[str]
+A style that needs no argument, as a member: the same as the Element method of that name in lower case (Style.BOLD is Element.bold). Where a style is asked, a Style member or a function from Element to Element works. Members: BOLD = 0, DIM = 1, ITALIC = 2, INVERTED = 3, UNDERLINED = 4, UNDERLINED_DOUBLE = 5, BLINK = 6, STRIKETHROUGH = 7, FLEX = 8, FLEX_GROW = 9, FLEX_SHRINK = 10, XFLEX = 11, XFLEX_GROW = 12, XFLEX_SHRINK = 13, YFLEX = 14, YFLEX_GROW = 15, YFLEX_SHRINK = 16, NOT_FLEX = 17, FRAME = 18, XFRAME = 19, YFRAME = 20, FOCUS = 21, VSCROLL_INDICATOR = 22, HSCROLL_INDICATOR = 23, CLEAR_UNDER = 24, HCENTER = 25, VCENTER = 26, CENTER = 27, ALIGN_RIGHT = 28, AUTOMERGE = 29, SELECTION_STYLE_RESET = 30, NOTHING = 31
+.SH CLASS
+.B Tui.Cell
 .PP
-The names of the easing curves, for Tui.ease, Tui.Animator and the animated menu.
-.SH FUNCTION
-.B Tui.ease(name: str, t: float) \-> float
+One character cell of a Screen: its character, colors and attributes. All of them are fields, which you may change. A cell given where a style is asked replaces the whole cell; a dict {"bold": true, ...} changes only what it names (keys: color, bgcolor, character, bold, dim, italic, inverted, underlined, underlined_double, blink, strikethrough, automerge).
+.SH CONSTRUCTOR
+.B Tui.Cell(character?: str, color?: Color | Palette | vector | list, bgcolor?: Color | Palette | vector | list) \-> Cell
 .PP
-An easing curve at t (0 to 1): how far along a movement is after that share of its time.
-.SH FUNCTION
-.B Tui.requestAnimationFrame() \-> None
+A cell showing the character (default none) in the colors (default: the terminal's own). Fields: character, color, bgcolor, bold, dim, italic, inverted, underlined, underlined_double, blink, strikethrough, automerge (bools), link (str, set only on cells read from a Screen).
+.SH METHOD
+.B Cell.__to_string__() \-> str
 .PP
-Ask the running App to draw again soon (for animations).
-.SH FUNCTION
-.B Tui.exitApp() \-> None
+Cell('x')
+.SH METHOD
+.B Cell.__equals__(other: any) \-> bool
 .PP
-End the loop of the App that is running now, if there is one.
+Same character, colors and attributes.
 .SH CLASS
 .B Tui.Color
 .PP
-A color: one of the terminal's 16, one of the 256 palette colors, or any red\-green\-blue value. Where a color is asked, a str also works: a name ("Red", "DarkOliveGreen1", "default") or "#rrggbb". Owns a resource: released by close(), by `delete`, or when the last reference dies.
-.SH METHOD
-.B Color.close() \-> None
+A color: the terminal's own default, one of its 16, one of the 256 palette colors, or any red\-green\-blue value. Where a color is asked, a Color, a Palette member (or index 0 to 255), or a vector <r, g, b> / <r, g, b, a> works. Color.RED and the like are the 16 basic colors, which follow the terminal's theme.
+.SH CONSTRUCTOR
+.B Tui.Color(red: int, green: int, blue: int, alpha?: int) \-> Color
 .PP
-Release the resource now. Safe to call twice.
-.SH METHOD
-.B Color.closed() \-> bool
+A color from red, green and blue, each 0 to 255, and an alpha (0 clear to 255 solid, default) that blends it with what is under it. Fields: kind (ColorKind), index (the palette index of a BASIC or PALETTE color), red, green, blue, alpha; read them, or build a new color.
+.SH CONSTANT
+.B Color.BLACK: Color
 .PP
-True once the resource was released.
+The terminal's BLACK.
+.SH CONSTANT
+.B Color.RED: Color
+.PP
+The terminal's RED.
+.SH CONSTANT
+.B Color.GREEN: Color
+.PP
+The terminal's GREEN.
+.SH CONSTANT
+.B Color.YELLOW: Color
+.PP
+The terminal's YELLOW.
+.SH CONSTANT
+.B Color.BLUE: Color
+.PP
+The terminal's BLUE.
+.SH CONSTANT
+.B Color.MAGENTA: Color
+.PP
+The terminal's MAGENTA.
+.SH CONSTANT
+.B Color.CYAN: Color
+.PP
+The terminal's CYAN.
+.SH CONSTANT
+.B Color.GRAY_LIGHT: Color
+.PP
+The terminal's GRAY_LIGHT.
+.SH CONSTANT
+.B Color.GRAY_DARK: Color
+.PP
+The terminal's GRAY_DARK.
+.SH CONSTANT
+.B Color.RED_LIGHT: Color
+.PP
+The terminal's RED_LIGHT.
+.SH CONSTANT
+.B Color.GREEN_LIGHT: Color
+.PP
+The terminal's GREEN_LIGHT.
+.SH CONSTANT
+.B Color.YELLOW_LIGHT: Color
+.PP
+The terminal's YELLOW_LIGHT.
+.SH CONSTANT
+.B Color.BLUE_LIGHT: Color
+.PP
+The terminal's BLUE_LIGHT.
+.SH CONSTANT
+.B Color.MAGENTA_LIGHT: Color
+.PP
+The terminal's MAGENTA_LIGHT.
+.SH CONSTANT
+.B Color.CYAN_LIGHT: Color
+.PP
+The terminal's CYAN_LIGHT.
+.SH CONSTANT
+.B Color.WHITE: Color
+.PP
+The terminal's WHITE.
+.SH CONSTANT
+.B Color.DEFAULT: Color
+.PP
+The terminal's own color (and a transparent one in a Screen).
+.SH STATIC
+.B Color.palette(index: int | Palette) \-> Color
+.PP
+The palette color with an index from 0 to 255.
+.SH STATIC
+.B Color.from_hsv(hue: int, saturation: int, value: int, alpha?: int) \-> Color
+.PP
+A color from hue, saturation and value, each 0 to 255 (and an alpha, default 255).
+.SH STATIC
+.B Color.from_hex(text: str) \-> Color
+.PP
+A color from "#rrggbb" or "#rgb".
+.SH STATIC
+.B Color.palette_info(index: int | Palette) \-> ColorInfo
+.PP
+What FTXUI knows about a palette color.
 .SH METHOD
-.B Color.equals(other: Color | str) \-> bool
+.B Color.mix(other: Color | Palette | vector | list, t: float) \-> Color
+.PP
+The color at t (0 to 1) on the way from this color to other.
+.SH METHOD
+.B Color.blend(over: Color | Palette | vector | list) \-> Color
+.PP
+over laid on this color, using over's alpha.
+.SH METHOD
+.B Color.rgb() \-> vector
+.PP
+The color as <red, green, blue> (a palette color as FTXUI's table has it; the default color is <0, 0, 0>).
+.SH METHOD
+.B Color.is_default() \-> bool
+.PP
+True for the terminal's own color.
+.SH METHOD
+.B Color.escape(background?: bool) \-> str
+.PP
+The terminal code that selects this color (for text, or for the background).
+.SH METHOD
+.B Color.__equals__(other: any) \-> bool
 .PP
 True when both are the same color.
+.SH METHOD
+.B Color.__to_string__() \-> str
+.PP
+Color(r, g, b), Color.palette(n) or Color.DEFAULT.
+.SH CLASS
+.B Tui.ColorInfo
+.PP
+What FTXUI knows about a palette color. Fields: name, index, index16 (the nearest of the 16 basic colors), red, green, blue, hue, saturation, value.
+.SH METHOD
+.B ColorInfo.__to_string__() \-> str
+.PP
+ColorInfo(name)
 .SH CLASS
 .B Tui.Gradient
 .PP
-A color that changes along a line, for Element.color and Element.bgcolor. Made by Tui.gradient. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+A color that changes along a line, for Element.color and Element.bgcolor. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Gradient(colors?: list, angle?: float) \-> Gradient
+.PP
+A gradient through the given colors, evenly spread. angle in degrees: 0 goes left to right, 90 top to bottom.
 .SH METHOD
 .B Gradient.close() \-> None
 .PP
@@ -320,7 +268,7 @@ Release the resource now. Safe to call twice.
 .PP
 True once the resource was released.
 .SH METHOD
-.B Gradient.stop(color: Color | str, position?: float) \-> None
+.B Gradient.stop(color: Color | Palette | vector | list, position?: float) \-> None
 .PP
 Add a color, at a position from 0 to 1 (without one, the stops are spread evenly).
 .SH METHOD
@@ -328,57 +276,125 @@ Add a color, at a position from 0 to 1 (without one, the stops are spread evenly
 .PP
 Turn the gradient.
 .SH CLASS
-.B Tui.Surface
+.B Tui.Screen
 .PP
-A grid of character cells: what an element looks like once it is laid out. Made by Tui.draw. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+A grid of character cells: what an element looks like once it is laid out (Element.to_screen), or a blank one to draw on. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Screen(width: int, height: int) \-> Screen
+.PP
+A blank grid of width x height cells (each from 1 to 2000).
 .SH METHOD
-.B Surface.close() \-> None
+.B Screen.close() \-> None
 .PP
 Release the resource now. Safe to call twice.
 .SH METHOD
-.B Surface.closed() \-> bool
+.B Screen.closed() \-> bool
 .PP
 True once the resource was released.
 .SH METHOD
-.B Surface.width() \-> int
+.B Screen.width() \-> int
 .PP
 Number of columns.
 .SH METHOD
-.B Surface.height() \-> int
+.B Screen.height() \-> int
 .PP
 Number of rows.
 .SH METHOD
-.B Surface.text() \-> str
+.B Screen.size() \-> vector
 .PP
-The cells as plain text.
+<width, height> in cells.
 .SH METHOD
-.B Surface.toString() \-> str
+.B Screen.text() \-> str
+.PP
+The cells as plain text, one line per row.
+.SH METHOD
+.B Screen.to_ansi() \-> str
 .PP
 The cells as text with color and style codes.
 .SH METHOD
-.B Surface.print() \-> None
+.B Screen.show() \-> None
 .PP
 Print the cells on the terminal.
 .SH METHOD
-.B Surface.resetPosition(clear?: bool) \-> str
+.B Screen.reset_position(clear?: bool) \-> str
 .PP
-The terminal codes that move the cursor back to the top left of this surface after print(), so that printing the next frame overwrites it (with clear true the old frame is erased first): for animations without an App.
+The terminal codes that move the cursor back to the top left of this screen after show(), so that printing the next frame overwrites it (with clear true the old frame is erased first): for animations without an App.
 .SH METHOD
-.B Surface.clear() \-> None
+.B Screen.clear() \-> None
 .PP
 Empty every cell.
 .SH METHOD
-.B Surface.cell(x: int, y: int) \-> dict
+.B Screen.cell(x: int, y: int) \-> Cell
 .PP
-One cell: {"char", "color", "bgcolor" (Color objects), "bold", "dim", "italic", "inverted", "underlined", "underlinedDouble", "blink", "strikethrough", "link"}.
+A copy of one cell; changing it does not change the screen (use set_cell).
 .SH METHOD
-.B Surface.setCell(x: int, y: int, style: dict) \-> None
+.B Screen.set_cell(x: int, y: int, style: Cell | dict | Color | Palette | vector | list) \-> None
 .PP
-Change one cell: a dict with any of "char", "color", "bgcolor", "bold", "dim", "italic", "inverted", "underlined", "underlinedDouble", "blink", "strikethrough".
+Change one cell: a Cell replaces it, a dict changes the attributes it names, a color sets the text color.
+.SH METHOD
+.B Screen.cursor_position() \-> vector
+.PP
+Where the terminal's cursor goes when this screen is printed, as <x, y>.
+.SH METHOD
+.B Screen.cursor_shape() \-> int
+.PP
+The cursor's CursorShape (HIDDEN until set_cursor).
+.SH METHOD
+.B Screen.set_cursor(x: int, y: int, shape: CursorShape) \-> None
+.PP
+Put the terminal's cursor at a cell, in a shape.
+.SH METHOD
+.B Screen.__to_string__() \-> str
+.PP
+The cells as plain text.
+.SH CLASS
+.B Tui.Terminal
+.PP
+Facts about the terminal and settings of how things are drawn. Used through the class: Terminal.size().
+.SH STATIC
+.B Terminal.size() \-> vector
+.PP
+The terminal's <width, height> in cells.
+.SH STATIC
+.B Terminal.set_fallback_size(width: int, height: int) \-> None
+.PP
+The size to assume when the output is not a terminal (a file, a pipe).
+.SH STATIC
+.B Terminal.color_support() \-> ColorSupport
+.PP
+What the terminal can show.
+.SH STATIC
+.B Terminal.set_color_support(level: ColorSupport) \-> None
+.PP
+Force the color level. Colors made afterwards are reduced to it.
+.SH STATIC
+.B Terminal.quirk(quirk: Quirk) \-> bool
+.PP
+Whether a setting of the terminal is on.
+.SH STATIC
+.B Terminal.set_quirk(quirk: Quirk, on: bool) \-> None
+.PP
+Change a setting of the terminal.
+.SH STATIC
+.B Terminal.string_width(text: str) \-> int
+.PP
+How many cells a text takes on the terminal (wide characters count 2, combining marks 0).
+.SH STATIC
+.B Terminal.glyphs(text: str) \-> list[str]
+.PP
+The text split into what the terminal draws as one character each.
+.SH CLASS
+.B Tui.TerminalInfo
+.PP
+What the terminal said about itself once an App started (App.terminal_info). Fields: name, version, emulator, emulator_version, capabilities (list of str).
 .SH CLASS
 .B Tui.Element
 .PP
-A piece of what is shown: text, a box of other elements, a border around one. A style method returns a new element, so they chain: Tui.text("hi").bold().color("Red").border(). Use each element in one place only; build another one for a second place. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+A piece of what is shown: text, a box of other elements, a border around one. It is the base of Text, HBox, Gauge and the other classes that make one; they all have these methods. A style method returns a new element, so they chain: Tui.Text("hi").bold().color(Tui.Color.RED).border(). Use each element in one place only; make another for a second place. Where an element is asked, a str (shown as text) or a Component (shown as it is drawn now) also works. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Element() \-> Element
+.PP
+Element is a base class: make a Text, HBox, VBox, Gauge, Border... instead.
 .SH METHOD
 .B Element.close() \-> None
 .PP
@@ -408,7 +424,7 @@ Text and background colors swapped.
 .PP
 Underlined text.
 .SH METHOD
-.B Element.underlinedDouble() \-> Element
+.B Element.underlined_double() \-> Element
 .PP
 Text with a double underline.
 .SH METHOD
@@ -424,11 +440,11 @@ Text struck through.
 .PP
 Grow and shrink with the room in the surrounding box, both ways.
 .SH METHOD
-.B Element.flexGrow() \-> Element
+.B Element.flex_grow() \-> Element
 .PP
 Grow into spare room.
 .SH METHOD
-.B Element.flexShrink() \-> Element
+.B Element.flex_shrink() \-> Element
 .PP
 Shrink when room is short.
 .SH METHOD
@@ -436,27 +452,27 @@ Shrink when room is short.
 .PP
 flex, across only.
 .SH METHOD
-.B Element.xflexGrow() \-> Element
+.B Element.xflex_grow() \-> Element
 .PP
-flexGrow, across only.
+flex_grow, across only.
 .SH METHOD
-.B Element.xflexShrink() \-> Element
+.B Element.xflex_shrink() \-> Element
 .PP
-flexShrink, across only.
+flex_shrink, across only.
 .SH METHOD
 .B Element.yflex() \-> Element
 .PP
 flex, down only.
 .SH METHOD
-.B Element.yflexGrow() \-> Element
+.B Element.yflex_grow() \-> Element
 .PP
-flexGrow, down only.
+flex_grow, down only.
 .SH METHOD
-.B Element.yflexShrink() \-> Element
+.B Element.yflex_shrink() \-> Element
 .PP
-flexShrink, down only.
+flex_shrink, down only.
 .SH METHOD
-.B Element.notflex() \-> Element
+.B Element.not_flex() \-> Element
 .PP
 Keep the size the element asks for.
 .SH METHOD
@@ -476,17 +492,17 @@ frame, down only.
 .PP
 Mark the element as the one a frame scrolls to.
 .SH METHOD
-.B Element.vscrollIndicator() \-> Element
+.B Element.vscroll_indicator() \-> Element
 .PP
 A scroll bar on the right of a frame.
 .SH METHOD
-.B Element.hscrollIndicator() \-> Element
+.B Element.hscroll_indicator() \-> Element
 .PP
 A scroll bar under a frame.
 .SH METHOD
-.B Element.clearUnder() \-> Element
+.B Element.clear_under() \-> Element
 .PP
-Erase what was drawn under the element (for layers of a dbox).
+Erase what was drawn under the element (for layers of a DBox).
 .SH METHOD
 .B Element.hcenter() \-> Element
 .PP
@@ -500,7 +516,7 @@ Center down.
 .PP
 Center both ways.
 .SH METHOD
-.B Element.alignRight() \-> Element
+.B Element.align_right() \-> Element
 .PP
 Push to the right.
 .SH METHOD
@@ -508,7 +524,7 @@ Push to the right.
 .PP
 Let the element's border characters join the borders next to them.
 .SH METHOD
-.B Element.selectionStyleReset() \-> Element
+.B Element.selection_style_reset() \-> Element
 .PP
 Show selected text here with the default look.
 .SH METHOD
@@ -516,21 +532,21 @@ Show selected text here with the default look.
 .PP
 No change.
 .SH METHOD
-.B Element.color(color: Color | str | Gradient) \-> Element
+.B Element.color(color: Color | Palette | vector | list | Gradient) \-> Element
 .PP
-Text color: a Color, a name, "#rrggbb", or a Gradient.
+Text color: a color, or a Gradient.
 .SH METHOD
-.B Element.bgcolor(color: Color | str | Gradient) \-> Element
+.B Element.bgcolor(color: Color | Palette | vector | list | Gradient) \-> Element
 .PP
-Background color: a Color, a name, "#rrggbb", or a Gradient.
+Background color: a color, or a Gradient.
 .SH METHOD
-.B Element.border(style?: str | dict, color?: Color | str) \-> Element
+.B Element.border(style?: BorderStyle | Cell, color?: Color | Palette | vector | list) \-> Element
 .PP
-A border around the element. style is "light" (default), "dashed", "heavy", "double", "rounded" or "empty"; or a cell style dict with "char" to draw the border with one character.
+A border around the element, in a BorderStyle (LIGHT default) or drawn with the character of a Cell; color is the color of the border.
 .SH METHOD
-.B Element.size(axis: str, constraint: str, cells: int) \-> Element
+.B Element.size(axis: Axis, constraint: Constraint, cells: int) \-> Element
 .PP
-Limit the size: axis "width" or "height"; constraint "equal", "lessThan" (at most) or "greaterThan" (at least).
+Limit the size along an axis: EQUAL, LESS_THAN (at most) or GREATER_THAN (at least) that many cells.
 .SH METHOD
 .B Element.width(cells: int) \-> Element
 .PP
@@ -540,89 +556,265 @@ Exactly this many cells wide.
 .PP
 Exactly this many cells high.
 .SH METHOD
-.B Element.flexFactor(grow: int, shrink: int) \-> Element
+.B Element.flex_factor(grow: int, shrink: int) \-> Element
 .PP
 How strongly the element grows into spare room and shrinks when room is short, against its neighbours (1 is the weight of flex).
 .SH METHOD
-.B Element.flexGrowFactor(grow: int) \-> Element
+.B Element.flex_grow_factor(grow: int) \-> Element
 .PP
 How strongly the element grows into spare room.
 .SH METHOD
-.B Element.flexShrinkFactor(shrink: int) \-> Element
+.B Element.flex_shrink_factor(shrink: int) \-> Element
 .PP
 How strongly the element shrinks when room is short.
 .SH METHOD
-.B Element.xflexFactor(grow: int, shrink: int) \-> Element
+.B Element.xflex_factor(grow: int, shrink: int) \-> Element
 .PP
-flexFactor, across only.
+flex_factor, across only.
 .SH METHOD
-.B Element.xflexGrowFactor(grow: int) \-> Element
+.B Element.xflex_grow_factor(grow: int) \-> Element
 .PP
-flexGrowFactor, across only.
+flex_grow_factor, across only.
 .SH METHOD
-.B Element.xflexShrinkFactor(shrink: int) \-> Element
+.B Element.xflex_shrink_factor(shrink: int) \-> Element
 .PP
-flexShrinkFactor, across only.
+flex_shrink_factor, across only.
 .SH METHOD
-.B Element.yflexFactor(grow: int, shrink: int) \-> Element
+.B Element.yflex_factor(grow: int, shrink: int) \-> Element
 .PP
-flexFactor, down only.
+flex_factor, down only.
 .SH METHOD
-.B Element.yflexGrowFactor(grow: int) \-> Element
+.B Element.yflex_grow_factor(grow: int) \-> Element
 .PP
-flexGrowFactor, down only.
+flex_grow_factor, down only.
 .SH METHOD
-.B Element.yflexShrinkFactor(shrink: int) \-> Element
+.B Element.yflex_shrink_factor(shrink: int) \-> Element
 .PP
-flexShrinkFactor, down only.
+flex_shrink_factor, down only.
 .SH METHOD
-.B Element.focusCursor(shape: str) \-> Element
+.B Element.focus_cursor(shape: CursorShape) \-> Element
 .PP
-focus, and show the terminal's cursor there: "block", "blockBlinking", "bar", "barBlinking", "underline" or "underlineBlinking".
+focus, and show the terminal's cursor there, in a CursorShape (not HIDDEN).
 .SH METHOD
-.B Element.focusPosition(x: int, y: int) \-> Element
+.B Element.focus_position(x: int, y: int) \-> Element
 .PP
 Scroll the surrounding frame so that this cell of the element is in view.
 .SH METHOD
-.B Element.focusPositionRelative(x: float, y: float) \-> Element
+.B Element.focus_position_relative(x: float, y: float) \-> Element
 .PP
-focusPosition with x and y from 0 (start) to 1 (end) of the element.
+focus_position with x and y from 0 (start) to 1 (end) of the element.
 .SH METHOD
 .B Element.hyperlink(url: str) \-> Element
 .PP
 Make the element a link, in terminals that support links.
 .SH METHOD
-.B Element.selectionColor(color: Color | str) \-> Element
+.B Element.selection_color(color: Color | Palette | vector | list) \-> Element
 .PP
 Text color of the part the user selects with the mouse.
 .SH METHOD
-.B Element.selectionForegroundColor(color: Color | str) \-> Element
+.B Element.selection_foreground_color(color: Color | Palette | vector | list) \-> Element
 .PP
 Text color of selected text.
 .SH METHOD
-.B Element.selectionBackgroundColor(color: Color | str) \-> Element
+.B Element.selection_background_color(color: Color | Palette | vector | list) \-> Element
 .PP
 Background color of selected text.
 .SH METHOD
-.B Element.selectionStyle(style: dict) \-> Element
+.B Element.selection_style(style: Cell | dict | Color | Palette | vector | list) \-> Element
 .PP
-The look of selected text, as a cell style dict.
+The look of selected text: a Cell, or a dict of the attributes to change.
 .SH METHOD
-.B Element.styled(style: function | str) \-> Element
+.B Element.styled(style: Style | function) \-> Element
 .PP
-Apply a style given as a function from Element to Element, or as the name of a style method without arguments.
+Apply a style: a Style member, or a function from Element to Element.
+.SH METHOD
+.B Element.fit_size() \-> vector
+.PP
+The <width, height> the element asks for, at most the terminal's.
+.SH METHOD
+.B Element.to_screen(width?: int, height?: int) \-> Screen
+.PP
+Lay the element out on a Screen. Without a width or height it takes the room it asks for, at most the terminal's.
+.SH METHOD
+.B Element.to_text(width?: int, height?: int) \-> str
+.PP
+The element as plain text, one line per row, without colors or styles.
+.SH METHOD
+.B Element.to_ansi(width?: int, height?: int) \-> str
+.PP
+The element as text with the terminal's color and style codes, ready to print.
+.SH METHOD
+.B Element.show(width?: int, height?: int) \-> None
+.PP
+Print the element on the terminal, in the room it asks for.
+.SH METHOD
+.B Element.__to_string__() \-> str
+.PP
+The element as plain text.
 .SH METHOD
 .B Element.reflect(box: Box) \-> Element
 .PP
 Write the element's place into the box every time it is drawn.
-.SH METHOD
-.B Element.fitSize() \-> dict
+.SH CLASS
+.B Tui.Text
 .PP
-The {"width", "height"} the element asks for, at most the terminal's.
+One line of text. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Text(text: str) \-> Text
+.PP
+One line of text.
+.SH CLASS
+.B Tui.VText
+.PP
+Text written top to bottom, one character per row. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.VText(text: str) \-> VText
+.PP
+Text written top to bottom.
+.SH CLASS
+.B Tui.Paragraph
+.PP
+Text that wraps at the width it gets. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Paragraph(text: str, align?: Align) \-> Paragraph
+.PP
+Text that wraps at the width it gets; align is Align.LEFT (default), RIGHT, CENTER or JUSTIFY.
+.SH CLASS
+.B Tui.Separator
+.PP
+A line between the neighbours in a box. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Separator(style?: BorderStyle | Cell) \-> Separator
+.PP
+A line in a BorderStyle (LIGHT default), or drawn with the character of a Cell.
+.SH STATIC
+.B Separator.character(character: str) \-> Element
+.PP
+A separator made of one repeated character.
+.SH STATIC
+.B Separator.h_selector(left: float, right: float, unselected: Color | Palette | vector | list, selected: Color | Palette | vector | list) \-> Element
+.PP
+A horizontal bar with the part from left to right (in cells) drawn in the selected color: the moving underline of a tab row.
+.SH STATIC
+.B Separator.v_selector(up: float, down: float, unselected: Color | Palette | vector | list, selected: Color | Palette | vector | list) \-> Element
+.PP
+The vertical form of h_selector.
+.SH CLASS
+.B Tui.Gauge
+.PP
+A progress bar. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Gauge(progress: float, direction?: Direction) \-> Gauge
+.PP
+A bar filled to progress (0 to 1, limited to that). direction is where it grows to: Direction.RIGHT (default), LEFT, UP or DOWN.
+.SH CLASS
+.B Tui.Spinner
+.PP
+One frame of a waiting animation. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Spinner(style: int, frame: int) \-> Spinner
+.PP
+style picks one of the built\-in animations (0 is a bouncing bar; it wraps after the last one, 21); raise frame on every redraw.
+.SH CLASS
+.B Tui.Graph
+.PP
+A filled graph. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Graph(points: function) \-> Graph
+.PP
+points(width, height) is called when the graph is drawn and returns a list of width ints, each from 0 to height.
+.SH CLASS
+.B Tui.Empty
+.PP
+An element that takes no room. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Empty() \-> Empty
+.PP
+An element that takes no room.
+.SH CLASS
+.B Tui.Filler
+.PP
+Blank room that takes whatever is spare: put it between two elements to push them apart. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Filler() \-> Filler
+.PP
+Blank expandable room.
+.SH CLASS
+.B Tui.HBox
+.PP
+Children side by side. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.HBox(children: list[Element | Component | str]) \-> HBox
+.PP
+The children side by side.
+.SH CLASS
+.B Tui.VBox
+.PP
+Children one under the other. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.VBox(children: list[Element | Component | str]) \-> VBox
+.PP
+The children one under the other.
+.SH CLASS
+.B Tui.DBox
+.PP
+Children on top of each other. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.DBox(children: list[Element | Component | str]) \-> DBox
+.PP
+The children on top of each other, the last one in front.
+.SH CLASS
+.B Tui.HFlow
+.PP
+Children side by side, wrapping. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.HFlow(children: list[Element | Component | str]) \-> HFlow
+.PP
+The children side by side, wrapping to the next row when the width is used up.
+.SH CLASS
+.B Tui.VFlow
+.PP
+Children one under the other, wrapping. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.VFlow(children: list[Element | Component | str]) \-> VFlow
+.PP
+The children one under the other, wrapping to the next column.
+.SH CLASS
+.B Tui.Flexbox
+.PP
+Children laid out like a CSS flexbox. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Flexbox(children: list[Element | Component | str], config?: FlexConfig) \-> Flexbox
+.PP
+The children laid out like a CSS flexbox, as the FlexConfig says (default: a wrapping row).
+.SH CLASS
+.B Tui.GridBox
+.PP
+A grid of elements. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.GridBox(rows: list[list]) \-> GridBox
+.PP
+A grid: a list of rows, each a list of elements. Columns line up.
+.SH CLASS
+.B Tui.Window
+.PP
+Content in a border with a title. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Window(title: Element | Component | str, content: Element | Component | str, border?: BorderStyle) \-> Window
+.PP
+The content in a border with a title on its top line. border default BorderStyle.ROUNDED.
+.SH CLASS
+.B Tui.FlexConfig
+.PP
+How a Flexbox lays out its children. Fields, which you may change: direction (FlexDirection), wrap (FlexWrap), justify (Justify), align_items (AlignItems), align_content (AlignContent), gap_x and gap_y (ints).
+.SH CONSTRUCTOR
+.B Tui.FlexConfig(direction?: FlexDirection, wrap?: FlexWrap, justify?: Justify, align_items?: AlignItems, align_content?: AlignContent, gap_x?: int, gap_y?: int) \-> FlexConfig
+.PP
+A configuration; the defaults are a row that wraps, packed at the start, without gaps.
 .SH CLASS
 .B Tui.Box
 .PP
-Where an element ended up on the surface, in cells. Give it to Element.reflect, draw, then read it: for hit tests with the mouse. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+Where an element ended up on the screen, in cells. Give it to Element.reflect, draw, then read it: for hit tests with the mouse. Owns a resource: released by close(), by `delete`, or when the last reference dies.
 .SH CONSTRUCTOR
 .B Tui.Box() \-> Box
 .PP
@@ -636,19 +828,19 @@ Release the resource now. Safe to call twice.
 .PP
 True once the resource was released.
 .SH METHOD
-.B Box.xMin() \-> int
+.B Box.x_min() \-> int
 .PP
 Left column.
 .SH METHOD
-.B Box.xMax() \-> int
+.B Box.x_max() \-> int
 .PP
 Right column (included).
 .SH METHOD
-.B Box.yMin() \-> int
+.B Box.y_min() \-> int
 .PP
 Top row.
 .SH METHOD
-.B Box.yMax() \-> int
+.B Box.y_max() \-> int
 .PP
 Bottom row (included).
 .SH METHOD
@@ -656,13 +848,13 @@ Bottom row (included).
 .PP
 True when the cell is inside the box.
 .SH METHOD
-.B Box.isEmpty() \-> bool
+.B Box.is_empty() \-> bool
 .PP
 True when the box holds no cell.
 .SH CLASS
 .B Tui.Table
 .PP
-A grid of cells with borders, separators and styles for rows, columns and single cells. Select a part, style it, then render(). Owns a resource: released by close(), by `delete`, or when the last reference dies.
+A grid of cells with borders, separators and styles for rows, columns and single cells. Select a part, style it, then take to_element(). Owns a resource: released by close(), by `delete`, or when the last reference dies.
 .SH CONSTRUCTOR
 .B Tui.Table(rows: list[list]) \-> Table
 .PP
@@ -676,35 +868,35 @@ Release the resource now. Safe to call twice.
 .PP
 True once the resource was released.
 .SH METHOD
-.B Table.selectAll() \-> TableSelection
+.B Table.select_all() \-> TableSelection
 .PP
 The whole table.
 .SH METHOD
-.B Table.selectCell(column: int, row: int) \-> TableSelection
+.B Table.select_cell(column: int, row: int) \-> TableSelection
 .PP
 One cell. A negative index counts from the end.
 .SH METHOD
-.B Table.selectRow(row: int) \-> TableSelection
+.B Table.select_row(row: int) \-> TableSelection
 .PP
 One row; \-1 is the last.
 .SH METHOD
-.B Table.selectRows(first: int, last: int) \-> TableSelection
+.B Table.select_rows(first: int, last: int) \-> TableSelection
 .PP
 The rows from first to last.
 .SH METHOD
-.B Table.selectColumn(column: int) \-> TableSelection
+.B Table.select_column(column: int) \-> TableSelection
 .PP
 One column; \-1 is the last.
 .SH METHOD
-.B Table.selectColumns(first: int, last: int) \-> TableSelection
+.B Table.select_columns(first: int, last: int) \-> TableSelection
 .PP
 The columns from first to last.
 .SH METHOD
-.B Table.selectRectangle(firstColumn: int, lastColumn: int, firstRow: int, lastRow: int) \-> TableSelection
+.B Table.select_rectangle(first_column: int, last_column: int, first_row: int, last_row: int) \-> TableSelection
 .PP
 A rectangle of cells.
 .SH METHOD
-.B Table.render() \-> Element
+.B Table.to_element() \-> Element
 .PP
 The table as an element. Call it once, after all styling.
 .SH CLASS
@@ -720,93 +912,93 @@ Release the resource now. Safe to call twice.
 .PP
 True once the resource was released.
 .SH METHOD
-.B TableSelection.decorate(style: function | str) \-> None
+.B TableSelection.decorate(style: Style | function) \-> None
 .PP
-Style the selected part as one block (cells, borders and separators). style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+Style the selected part as one block (cells, borders and separators). style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 .SH METHOD
-.B TableSelection.decorateCells(style: function | str) \-> None
+.B TableSelection.decorate_cells(style: Style | function) \-> None
 .PP
-Style every selected cell. style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+Style every selected cell. style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 .SH METHOD
-.B TableSelection.decorateBorder(style: function | str) \-> None
+.B TableSelection.decorate_border(style: Style | function) \-> None
 .PP
-Style the border of the selection. style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+Style the border of the selection. style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 .SH METHOD
-.B TableSelection.decorateBorderLeft(style: function | str) \-> None
+.B TableSelection.decorate_border_left(style: Style | function) \-> None
 .PP
-Style the left border. style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+Style the left border. style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 .SH METHOD
-.B TableSelection.decorateBorderRight(style: function | str) \-> None
+.B TableSelection.decorate_border_right(style: Style | function) \-> None
 .PP
-Style the right border. style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+Style the right border. style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 .SH METHOD
-.B TableSelection.decorateBorderTop(style: function | str) \-> None
+.B TableSelection.decorate_border_top(style: Style | function) \-> None
 .PP
-Style the top border. style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+Style the top border. style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 .SH METHOD
-.B TableSelection.decorateBorderBottom(style: function | str) \-> None
+.B TableSelection.decorate_border_bottom(style: Style | function) \-> None
 .PP
-Style the bottom border. style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+Style the bottom border. style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 .SH METHOD
-.B TableSelection.decorateSeparator(style: function | str) \-> None
+.B TableSelection.decorate_separator(style: Style | function) \-> None
 .PP
-Style the lines between the selected cells. style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+Style the lines between the selected cells. style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 .SH METHOD
-.B TableSelection.decorateSeparatorVertical(style: function | str) \-> None
+.B TableSelection.decorate_separator_vertical(style: Style | function) \-> None
 .PP
-Style the vertical lines between the selected cells. style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+Style the vertical lines between the selected cells. style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 .SH METHOD
-.B TableSelection.decorateSeparatorHorizontal(style: function | str) \-> None
+.B TableSelection.decorate_separator_horizontal(style: Style | function) \-> None
 .PP
-Style the horizontal lines between the selected cells. style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+Style the horizontal lines between the selected cells. style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 .SH METHOD
-.B TableSelection.decorateAlternateRow(style: function | str, every?: int, shift?: int) \-> None
+.B TableSelection.decorate_alternate_row(style: Style | function, every?: int, shift?: int) \-> None
 .PP
-Style every n\-th row of the selection as a block. every (default 2) and shift (default 0) pick which: with 2 and 0 the 1st, 3rd, ...; with 2 and 1 the 2nd, 4th, ... style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+Style every n\-th row of the selection as a block. every (default 2) and shift (default 0) pick which: with 2 and 0 the 1st, 3rd, ...; with 2 and 1 the 2nd, 4th, ... style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 .SH METHOD
-.B TableSelection.decorateAlternateColumn(style: function | str, every?: int, shift?: int) \-> None
+.B TableSelection.decorate_alternate_column(style: Style | function, every?: int, shift?: int) \-> None
 .PP
-Style every n\-th column of the selection as a block. every (default 2) and shift (default 0) pick which: with 2 and 0 the 1st, 3rd, ...; with 2 and 1 the 2nd, 4th, ... style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+Style every n\-th column of the selection as a block. every (default 2) and shift (default 0) pick which: with 2 and 0 the 1st, 3rd, ...; with 2 and 1 the 2nd, 4th, ... style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 .SH METHOD
-.B TableSelection.decorateCellsAlternateRow(style: function | str, every?: int, shift?: int) \-> None
+.B TableSelection.decorate_cells_alternate_row(style: Style | function, every?: int, shift?: int) \-> None
 .PP
-Style the cells of every n\-th row. every (default 2) and shift (default 0) pick which: with 2 and 0 the 1st, 3rd, ...; with 2 and 1 the 2nd, 4th, ... style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+Style the cells of every n\-th row. every (default 2) and shift (default 0) pick which: with 2 and 0 the 1st, 3rd, ...; with 2 and 1 the 2nd, 4th, ... style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 .SH METHOD
-.B TableSelection.decorateCellsAlternateColumn(style: function | str, every?: int, shift?: int) \-> None
+.B TableSelection.decorate_cells_alternate_column(style: Style | function, every?: int, shift?: int) \-> None
 .PP
-Style the cells of every n\-th column. every (default 2) and shift (default 0) pick which: with 2 and 0 the 1st, 3rd, ...; with 2 and 1 the 2nd, 4th, ... style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+Style the cells of every n\-th column. every (default 2) and shift (default 0) pick which: with 2 and 0 the 1st, 3rd, ...; with 2 and 1 the 2nd, 4th, ... style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 .SH METHOD
-.B TableSelection.border(border?: str, style?: function | str) \-> None
+.B TableSelection.border(border?: BorderStyle, style?: Style | function) \-> None
 .PP
-Draw a border around the selection. border is a border style (default "light"). style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+Draw a border around the selection. border is a BorderStyle (default LIGHT). style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 .SH METHOD
-.B TableSelection.borderLeft(border?: str, style?: function | str) \-> None
+.B TableSelection.border_left(border?: BorderStyle, style?: Style | function) \-> None
 .PP
-Draw the left border of the selection. border is a border style (default "light"). style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+Draw the left border of the selection. border is a BorderStyle (default LIGHT). style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 .SH METHOD
-.B TableSelection.borderRight(border?: str, style?: function | str) \-> None
+.B TableSelection.border_right(border?: BorderStyle, style?: Style | function) \-> None
 .PP
-Draw the right border of the selection. border is a border style (default "light"). style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+Draw the right border of the selection. border is a BorderStyle (default LIGHT). style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 .SH METHOD
-.B TableSelection.borderTop(border?: str, style?: function | str) \-> None
+.B TableSelection.border_top(border?: BorderStyle, style?: Style | function) \-> None
 .PP
-Draw the top border of the selection. border is a border style (default "light"). style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+Draw the top border of the selection. border is a BorderStyle (default LIGHT). style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 .SH METHOD
-.B TableSelection.borderBottom(border?: str, style?: function | str) \-> None
+.B TableSelection.border_bottom(border?: BorderStyle, style?: Style | function) \-> None
 .PP
-Draw the bottom border of the selection. border is a border style (default "light"). style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+Draw the bottom border of the selection. border is a BorderStyle (default LIGHT). style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 .SH METHOD
-.B TableSelection.separator(border?: str, style?: function | str) \-> None
+.B TableSelection.separator(border?: BorderStyle, style?: Style | function) \-> None
 .PP
-Draw lines between the selected cells. border is a border style (default "light"). style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+Draw lines between the selected cells. border is a BorderStyle (default LIGHT). style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 .SH METHOD
-.B TableSelection.separatorVertical(border?: str, style?: function | str) \-> None
+.B TableSelection.separator_vertical(border?: BorderStyle, style?: Style | function) \-> None
 .PP
-Draw vertical lines between the selected cells. border is a border style (default "light"). style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+Draw vertical lines between the selected cells. border is a BorderStyle (default LIGHT). style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 .SH METHOD
-.B TableSelection.separatorHorizontal(border?: str, style?: function | str) \-> None
+.B TableSelection.separator_horizontal(border?: BorderStyle, style?: Style | function) \-> None
 .PP
-Draw horizontal lines between the selected cells. border is a border style (default "light"). style is a function from Element to Element, or the name of a style method without arguments ("bold", "center", ...).
+Draw horizontal lines between the selected cells. border is a BorderStyle (default LIGHT). style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 .SH CLASS
 .B Tui.Canvas
 .PP
@@ -815,6 +1007,10 @@ A drawing area. One terminal cell holds 2 x 4 dots (Braille characters) or 2 x 2
 .B Tui.Canvas(width: int, height: int) \-> Canvas
 .PP
 A blank canvas, width x height in dots.
+.SH STATIC
+.B Canvas.drawn_by(draw: function, width?: int, height?: int) \-> Element
+.PP
+An element drawn by a function: draw(canvas) is called at every redraw with a blank Canvas of the room the element gets (or width x height dots), so the picture follows the size of the window.
 .SH METHOD
 .B Canvas.close() \-> None
 .PP
@@ -824,6 +1020,10 @@ Release the resource now. Safe to call twice.
 .PP
 True once the resource was released.
 .SH METHOD
+.B Canvas.to_element() \-> Element
+.PP
+The canvas as an element, as it is now.
+.SH METHOD
 .B Canvas.width() \-> int
 .PP
 Width in dots.
@@ -832,69 +1032,81 @@ Width in dots.
 .PP
 Height in dots.
 .SH METHOD
-.B Canvas.point(x: int, y: int, on?: bool, style?: Color | str | dict) \-> None
+.B Canvas.point(x: int, y: int, on?: bool, style?: Color | Palette | vector | list | Cell | dict) \-> None
 .PP
 Set (default) or clear one dot.
 .SH METHOD
-.B Canvas.pointToggle(x: int, y: int) \-> None
+.B Canvas.point_toggle(x: int, y: int) \-> None
 .PP
 Flip one dot.
 .SH METHOD
-.B Canvas.pointLine(x1: int, y1: int, x2: int, y2: int, style?: Color | str | dict) \-> None
+.B Canvas.point_line(x1: int, y1: int, x2: int, y2: int, style?: Color | Palette | vector | list | Cell | dict) \-> None
 .PP
 A line of points.
 .SH METHOD
-.B Canvas.pointCircle(x: int, y: int, radius: int, style?: Color | str | dict, filled?: bool) \-> None
+.B Canvas.point_circle(x: int, y: int, radius: int, style?: Color | Palette | vector | list | Cell | dict, filled?: bool) \-> None
 .PP
 A circle of points around (x, y); filled false (default) draws the outline.
 .SH METHOD
-.B Canvas.pointEllipse(x: int, y: int, radiusX: int, radiusY: int, style?: Color | str | dict, filled?: bool) \-> None
+.B Canvas.point_ellipse(x: int, y: int, radius_x: int, radius_y: int, style?: Color | Palette | vector | list | Cell | dict, filled?: bool) \-> None
 .PP
 An ellipse of points around (x, y).
 .SH METHOD
-.B Canvas.block(x: int, y: int, on?: bool, style?: Color | str | dict) \-> None
+.B Canvas.block(x: int, y: int, on?: bool, style?: Color | Palette | vector | list | Cell | dict) \-> None
 .PP
 Set (default) or clear one block (half a cell high).
 .SH METHOD
-.B Canvas.blockToggle(x: int, y: int) \-> None
+.B Canvas.block_toggle(x: int, y: int) \-> None
 .PP
 Flip one block (half a cell high).
 .SH METHOD
-.B Canvas.blockLine(x1: int, y1: int, x2: int, y2: int, style?: Color | str | dict) \-> None
+.B Canvas.block_line(x1: int, y1: int, x2: int, y2: int, style?: Color | Palette | vector | list | Cell | dict) \-> None
 .PP
 A line of blocks.
 .SH METHOD
-.B Canvas.blockCircle(x: int, y: int, radius: int, style?: Color | str | dict, filled?: bool) \-> None
+.B Canvas.block_circle(x: int, y: int, radius: int, style?: Color | Palette | vector | list | Cell | dict, filled?: bool) \-> None
 .PP
 A circle of blocks around (x, y); filled false (default) draws the outline.
 .SH METHOD
-.B Canvas.blockEllipse(x: int, y: int, radiusX: int, radiusY: int, style?: Color | str | dict, filled?: bool) \-> None
+.B Canvas.block_ellipse(x: int, y: int, radius_x: int, radius_y: int, style?: Color | Palette | vector | list | Cell | dict, filled?: bool) \-> None
 .PP
 An ellipse of blocks around (x, y).
 .SH METHOD
-.B Canvas.text(x: int, y: int, text: str, style?: Color | str | dict) \-> None
+.B Canvas.text(x: int, y: int, text: str, style?: Color | Palette | vector | list | Cell | dict) \-> None
 .PP
 Write text; its first character is in the cell that holds dot (x, y).
 .SH METHOD
-.B Canvas.style(x: int, y: int, style: Color | str | dict) \-> None
+.B Canvas.style(x: int, y: int, style: Color | Palette | vector | list | Cell | dict) \-> None
 .PP
 Change the look of the cell that holds dot (x, y) without changing what is drawn there.
 .SH METHOD
-.B Canvas.cell(x: int, y: int, style: dict) \-> None
+.B Canvas.cell(x: int, y: int, cell: Cell | dict) \-> None
 .PP
-Put a whole cell (a cell style dict with "char") at the cell that holds dot (x, y).
+Put a whole cell (a Cell, or a dict of attributes with "character") at the cell that holds dot (x, y).
 .SH METHOD
-.B Canvas.surface(x: int, y: int, surface: Surface) \-> None
+.B Canvas.screen(x: int, y: int, screen: Screen) \-> None
 .PP
-Copy a Surface (a drawn element) onto the canvas, its top left at the cell that holds dot (x, y).
+Copy a Screen (a drawn element) onto the canvas, its top left at the cell that holds dot (x, y).
 .SH METHOD
-.B Canvas.cellAt(x: int, y: int) \-> str
+.B Canvas.cell_at(x: int, y: int) \-> str
 .PP
 The character of the cell with cell coordinates (x, y) (not dots).
 .SH CLASS
 .B Tui.Event
 .PP
-A key press or a mouse action. Fields: raw (the bytes the terminal sent), key (the character, or a name such as "Return", "ArrowUp", "CtrlC"; "Mouse" for the mouse; "" for anything else), isCharacter, isMouse; for the mouse also x, y, button ("left", "middle", "right", "none", "wheelUp", "wheelDown", "wheelLeft", "wheelRight"), motion ("pressed", "released", "moved"), shift, meta, control. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+A key press or a mouse action. Fields (read them, changing them does nothing): kind (EventKind), key (a Key member, NONE for a typed character or a mouse event), character (the typed character, else ""), raw (the bytes the terminal sent), and for a mouse event x, y, button (MouseButton), motion (MouseMotion), shift, meta, control. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Event(key: Key | str) \-> Event
+.PP
+The event of a key: a Key member (Key.RETURN, Key.ARROW_UP, Key.CTRL_C, ...), or a str of one character ("a", "é").
+.SH STATIC
+.B Event.mouse(x: int, y: int, button?: MouseButton, motion?: MouseMotion, *modifiers: Modifier) \-> Event
+.PP
+A mouse event at a cell: button default LEFT, motion default PRESSED, then any of Modifier.SHIFT, META, CONTROL.
+.SH STATIC
+.B Event.special(raw: str) \-> Event
+.PP
+An event from the bytes a terminal sends for a key, such as "\\x1b[A".
 .SH METHOD
 .B Event.close() \-> None
 .PP
@@ -904,17 +1116,41 @@ Release the resource now. Safe to call twice.
 .PP
 True once the resource was released.
 .SH METHOD
-.B Event.isKey(key: str | Event) \-> bool
+.B Event.is_key(key: Key | str | Event) \-> bool
 .PP
 True when this is the event of that key.
 .SH METHOD
 .B Event.describe() \-> str
 .PP
 A text that says what the event is, for logs.
+.SH METHOD
+.B Event.__equals__(other: any) \-> bool
+.PP
+Same key, character or mouse action (Events, Key members and characters compare).
+.SH METHOD
+.B Event.__to_string__() \-> str
+.PP
+Event(...)
+.SH CLASS
+.B Tui.EntryState
+.PP
+What a transform function of a Button, Checkbox, Menu or Radiobox gets to draw one entry. Fields: label (str), state (bool: ticked, selected), active (bool), focused (bool), index (int, \-1 when there is none).
+.SH CLASS
+.B Tui.InputState
+.PP
+What the transform function of an Input gets to draw it. Fields: element (the Element FTXUI drew), hovered, focused, is_placeholder (bools).
+.SH CLASS
+.B Tui.WindowState
+.PP
+What the render function of a FloatingWindow gets to draw it. Fields: inner (Element), title (str), active, drag, resize, hover_left, hover_right, hover_top, hover_down (bools).
 .SH CLASS
 .B Tui.Component
 .PP
-Something the user can act on: it draws itself and reacts to events. A component made here owns its value; read and change it with the methods named for its kind (text for an input, checked for a checkbox, selected for a menu, value for a slider, ...). Owns a resource: released by close(), by `delete`, or when the last reference dies.
+Something the user can act on: it draws itself and reacts to events. It is the base of Button, Input, Menu, Vertical and the other classes that make one. A component made here owns its value; read and change it with the methods of its class (text for an Input, checked for a Checkbox, selected for a Menu, value for a Slider, ...). Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Component() \-> Component
+.PP
+Component is a base class: make a Button, Input, Vertical, Renderer... instead.
 .SH METHOD
 .B Component.close() \-> None
 .PP
@@ -924,21 +1160,17 @@ Release the resource now. Safe to call twice.
 .PP
 True once the resource was released.
 .SH METHOD
-.B Component.kind() \-> str
-.PP
-The function that made the component ("input", "menu", ...), or "" for one that keeps no value.
-.SH METHOD
 .B Component.render() \-> Element
 .PP
 What the component looks like now.
 .SH METHOD
-.B Component.onEvent(event: Event | str) \-> bool
+.B Component.on_event(event: Event | Key | str) \-> bool
 .PP
-Give the component an event (an Event, or a key name), as if the user had made it. True when the component used it.
+Give the component an event (an Event, a Key member, or a character), as if the user had made it. True when the component used it.
 .SH METHOD
-.B Component.styled(style: function | str) \-> Component
+.B Component.styled(style: Style | function) \-> Component
 .PP
-The same component, drawn through a style: a function from Element to Element, or the name of a style method without arguments.
+The same component, drawn through a style: a Style member, or a function from Element to Element.
 .SH METHOD
 .B Component.add(child: Component) \-> None
 .PP
@@ -948,15 +1180,15 @@ Add a child at the end.
 .PP
 Take the component out of its parent.
 .SH METHOD
-.B Component.detachAllChildren() \-> None
+.B Component.detach_all_children() \-> None
 .PP
 Remove every child.
 .SH METHOD
-.B Component.childCount() \-> int
+.B Component.child_count() \-> int
 .PP
 Number of children.
 .SH METHOD
-.B Component.childAt(index: int) \-> Component
+.B Component.child_at(index: int) \-> Component
 .PP
 One child.
 .SH METHOD
@@ -964,133 +1196,453 @@ One child.
 .PP
 The component's position among its parent's children, or \-1 without a parent.
 .SH METHOD
-.B Component.isActive() \-> bool
+.B Component.is_active() \-> bool
 .PP
 True when the component is the one its parent passes events to.
 .SH METHOD
-.B Component.isFocused() \-> bool
+.B Component.is_focused() \-> bool
 .PP
 True when the component has the keyboard focus (it and all its ancestors are active).
 .SH METHOD
-.B Component.isFocusable() \-> bool
+.B Component.is_focusable() \-> bool
 .PP
 True when the component can take the focus.
 .SH METHOD
-.B Component.takeFocus() \-> None
+.B Component.take_focus() \-> None
 .PP
 Give the keyboard focus to this component.
 .SH METHOD
-.B Component.setActiveChild(child: Component) \-> None
+.B Component.set_active_child(child: Component) \-> None
 .PP
 Make a child the one that gets the events.
 .SH METHOD
-.B Component.activeChild() \-> Component
+.B Component.active_child() \-> Component | None
 .PP
 The child that gets the events, or None.
 .SH METHOD
 .B Component.animate(seconds: float) \-> None
 .PP
 Advance the component's animations by a time, as the application does between frames.
-.SH METHOD
-.B Component.text() \-> str
+.SH CLASS
+.B Tui.Vertical
 .PP
-What an input holds.
-.SH METHOD
-.B Component.setText(text: str) \-> None
+The children one under the other; the arrow keys Up and Down (and Tab) move between them. selected is the child that has the focus. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Vertical(children: list[Component], selected?: int) \-> Vertical
 .PP
-Replace what an input holds; the cursor goes to the end.
+The children one under the other; the arrow keys Up and Down (and Tab) move between them. selected is the child that has the focus.
 .SH METHOD
-.B Component.cursor() \-> int
+.B Vertical.selected() \-> int
 .PP
-The cursor of an input, as a byte position in its text.
+The index of the active child.
 .SH METHOD
-.B Component.setCursor(position: int) \-> None
+.B Vertical.set_selected(index: int) \-> None
 .PP
-Move the cursor of an input.
+Make a child active.
+.SH CLASS
+.B Tui.Horizontal
+.PP
+The children side by side; the arrow keys Left and Right (and Tab) move between them. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Horizontal(children: list[Component], selected?: int) \-> Horizontal
+.PP
+The children side by side; the arrow keys Left and Right (and Tab) move between them.
 .SH METHOD
-.B Component.setPlaceholder(text: str) \-> None
+.B Horizontal.selected() \-> int
+.PP
+The index of the active child.
+.SH METHOD
+.B Horizontal.set_selected(index: int) \-> None
+.PP
+Make a child active.
+.SH CLASS
+.B Tui.Tab
+.PP
+Only the selected child is shown and gets the events: the pages of a tab view. Change the page with set_selected. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Tab(children: list[Component], selected?: int) \-> Tab
+.PP
+Only the selected child is shown and gets the events: the pages of a tab view. Change the page with set_selected.
+.SH METHOD
+.B Tab.selected() \-> int
+.PP
+The index of the active child.
+.SH METHOD
+.B Tab.set_selected(index: int) \-> None
+.PP
+Make a child active.
+.SH CLASS
+.B Tui.Stacked
+.PP
+The children on top of each other, the first one in front and first to get the events: for floating windows. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Stacked(children: list[Component]) \-> Stacked
+.PP
+The children on top of each other, the first one in front and first to get the events: for floating windows.
+.SH CLASS
+.B Tui.Button
+.PP
+A button; on_click() runs on Return or a mouse click. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Button(label: str, on_click: function, options?: dict) \-> Button
+.PP
+A button. options: "style" (ButtonStyle: SIMPLE default, ASCII, BORDER, ANIMATED), for the animated style the colors "background", "foreground", "background_active", "foreground_active"; "foreground_colors" and "background_colors" ([inactive, active] colors, faded between); "transform" (a function that draws the button from an EntryState).
+.SH METHOD
+.B Button.label() \-> str
+.PP
+The label.
+.SH METHOD
+.B Button.set_label(text: str) \-> None
+.PP
+Change the label.
+.SH CLASS
+.B Tui.Checkbox
+.PP
+A box the user ticks with Space, Return or the mouse. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Checkbox(label: str, checked?: bool, options?: dict) \-> Checkbox
+.PP
+A checkbox. options: "on_change" (a function called after a change), "transform" (a function that draws it from an EntryState).
+.SH METHOD
+.B Checkbox.checked() \-> bool
+.PP
+Whether the box is ticked.
+.SH METHOD
+.B Checkbox.set_checked(on: bool) \-> None
+.PP
+Tick or clear the box.
+.SH METHOD
+.B Checkbox.label() \-> str
+.PP
+The label.
+.SH METHOD
+.B Checkbox.set_label(text: str) \-> None
+.PP
+Change the label.
+.SH CLASS
+.B Tui.Input
+.PP
+A field the user types into. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Input(text?: str, placeholder?: str, options?: dict) \-> Input
+.PP
+A field. options: "password" (show stars), "multiline" (default true; false makes Return call on_enter only), "insert" (default true; false overtypes), "on_change", "on_enter" (functions), "style" (InputStyle: PLAIN default, SPACIOUS), "transform" (a function that draws the field from an InputState).
+.SH METHOD
+.B Input.text() \-> str
+.PP
+What the input holds.
+.SH METHOD
+.B Input.set_text(text: str) \-> None
+.PP
+Replace what the input holds; the cursor goes to the end.
+.SH METHOD
+.B Input.cursor() \-> int
+.PP
+The cursor, as a byte position in the text.
+.SH METHOD
+.B Input.set_cursor(position: int) \-> None
+.PP
+Move the cursor.
+.SH METHOD
+.B Input.placeholder() \-> str
 .PP
 The faint text an empty input shows.
 .SH METHOD
-.B Component.setPassword(on: bool) \-> None
+.B Input.set_placeholder(text: str) \-> None
 .PP
-Show the text of an input as stars, or as it is.
+Change the faint text an empty input shows.
 .SH METHOD
-.B Component.checked() \-> bool
+.B Input.is_password() \-> bool
 .PP
-Whether a checkbox is ticked.
+Whether the text is shown as stars.
 .SH METHOD
-.B Component.setChecked(on: bool) \-> None
+.B Input.set_password(on: bool) \-> None
 .PP
-Tick or clear a checkbox.
-.SH METHOD
-.B Component.label() \-> str
+Show the text as stars, or as it is.
+.SH CLASS
+.B Tui.Menu
 .PP
-The label of a button, checkbox, menuEntry or collapsible; the title of a floatingWindow.
-.SH METHOD
-.B Component.setLabel(text: str) \-> None
+A list to pick one entry from with the arrow keys or the mouse. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Menu(entries: list[str], selected?: int, options?: dict) \-> Menu
 .PP
-Change the label (see label).
+A menu. options: "style" (MenuStyle: VERTICAL default, HORIZONTAL, VERTICAL_ANIMATED, HORIZONTAL_ANIMATED, TOGGLE), "on_change" (the selection moved), "on_enter" (Return was pressed), "transform" (draws one entry from an EntryState), "direction" (Direction), "prefix", "infix", "postfix" (functions that return an Element put before the entries, between two entries, after them), "foreground_colors" and "background_colors" ([inactive, active], faded between), and the moving underline: "underline" (bool), "underline_color", "underline_color_inactive", "animation_seconds", "easing" (Easing), "leader_easing", "follower_easing" (Easing).
 .SH METHOD
-.B Component.selected() \-> int
+.B Menu.selected() \-> int
 .PP
-The index of the picked entry (menu, radiobox, dropdown, toggle) or of the active child (vertical, horizontal, tab).
+The index of the picked entry.
 .SH METHOD
-.B Component.setSelected(index: int) \-> None
+.B Menu.set_selected(index: int) \-> None
 .PP
-Pick an entry, or make a child active (see selected).
+Pick an entry.
 .SH METHOD
-.B Component.entries() \-> list[str]
+.B Menu.entries() \-> list[str]
 .PP
-The entries of a menu, radiobox, dropdown or toggle.
+The entries.
 .SH METHOD
-.B Component.setEntries(entries: list[str]) \-> None
+.B Menu.set_entries(entries: list[str]) \-> None
+.PP
+Replace the entries; the selection is kept when it still fits, else it goes to the last entry.
+.SH CLASS
+.B Tui.MenuEntry
+.PP
+One entry to put in a Vertical or Horizontal, for a menu built by hand (with separators or other components between the entries). Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.MenuEntry(label: str, options?: dict) \-> MenuEntry
+.PP
+One entry. options: "transform" (draws it from an EntryState), "foreground_colors" and "background_colors" ([inactive, active]).
+.SH METHOD
+.B MenuEntry.label() \-> str
+.PP
+The label.
+.SH METHOD
+.B MenuEntry.set_label(text: str) \-> None
+.PP
+Change the label.
+.SH CLASS
+.B Tui.Radiobox
+.PP
+A list of round boxes, one of them marked. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Radiobox(entries: list[str], selected?: int, options?: dict) \-> Radiobox
+.PP
+A radio box. options: "on_change", "transform" (draws one entry from an EntryState).
+.SH METHOD
+.B Radiobox.selected() \-> int
+.PP
+The index of the picked entry.
+.SH METHOD
+.B Radiobox.set_selected(index: int) \-> None
+.PP
+Pick an entry.
+.SH METHOD
+.B Radiobox.entries() \-> list[str]
+.PP
+The entries.
+.SH METHOD
+.B Radiobox.set_entries(entries: list[str]) \-> None
+.PP
+Replace the entries; the selection is kept when it still fits, else it goes to the last entry.
+.SH CLASS
+.B Tui.Dropdown
+.PP
+A closed line showing the picked entry, which opens into a list. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Dropdown(entries: list[str], selected?: int, options?: dict) \-> Dropdown
+.PP
+A dropdown. options: "on_change", "open" (start open), "transform" (a function that draws it from (open, title Element, list Element)).
+.SH METHOD
+.B Dropdown.selected() \-> int
+.PP
+The index of the picked entry.
+.SH METHOD
+.B Dropdown.set_selected(index: int) \-> None
+.PP
+Pick an entry.
+.SH METHOD
+.B Dropdown.entries() \-> list[str]
+.PP
+The entries.
+.SH METHOD
+.B Dropdown.set_entries(entries: list[str]) \-> None
 .PP
 Replace the entries; the selection is kept when it still fits, else it goes to the last entry.
 .SH METHOD
-.B Component.value() \-> num
+.B Dropdown.is_open() \-> bool
 .PP
-The value of a slider.
+Whether it is open.
 .SH METHOD
-.B Component.setValue(value: num) \-> None
+.B Dropdown.set_open(on: bool) \-> None
 .PP
-Set the value of a slider.
+Open or close it.
+.SH CLASS
+.B Tui.Toggle
+.PP
+The entries on one line, one of them picked: a switch between a few choices. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Toggle(entries: list[str], selected?: int) \-> Toggle
+.PP
+A toggle.
 .SH METHOD
-.B Component.shown() \-> bool
+.B Toggle.selected() \-> int
 .PP
-Whether the child of a maybe (made with a bool) or the dialog of a modal is shown; whether a collapsible or a dropdown is open.
+The index of the picked entry.
 .SH METHOD
-.B Component.setShown(on: bool) \-> None
+.B Toggle.set_selected(index: int) \-> None
 .PP
-Show or hide (see shown).
+Pick an entry.
 .SH METHOD
-.B Component.hovered() \-> bool
+.B Toggle.entries() \-> list[str]
 .PP
-Whether the mouse is over a hoverable.
+The entries.
 .SH METHOD
-.B Component.splitSize() \-> int
+.B Toggle.set_entries(entries: list[str]) \-> None
 .PP
-The size of the main part of a resizableSplit, in cells.
+Replace the entries; the selection is kept when it still fits, else it goes to the last entry.
+.SH CLASS
+.B Tui.Slider
+.PP
+A bar the user moves with the arrow keys or the mouse. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Slider(value: num, min: num, max: num, step?: num, options?: dict) \-> Slider
+.PP
+A slider. With int arguments the value is an int, else a float. step defaults to a 20th of the range. options: "direction" (Direction, default RIGHT), "color_active", "color_inactive", "on_change".
 .SH METHOD
-.B Component.setSplitSize(cells: int) \-> None
+.B Slider.value() \-> num
 .PP
-Move the divider of a resizableSplit.
+The value of the slider.
 .SH METHOD
-.B Component.geometry() \-> dict
+.B Slider.set_value(value: num) \-> None
 .PP
-The {"left", "top", "width", "height"} of a floatingWindow.
+Set the value of the slider (from min to max).
+.SH CLASS
+.B Tui.ResizableSplit
+.PP
+Two components with a divider the user drags with the mouse. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.ResizableSplit(main: Component, back: Component, side: Direction, size?: int, options?: dict) \-> ResizableSplit
+.PP
+main sits on side (Direction.LEFT, RIGHT, UP, DOWN) and is size cells big (default 20 across, 10 down). options: "min", "max" (limits of size), "separator" (a function that returns the divider Element).
 .SH METHOD
-.B Component.setGeometry(left: int, top: int, width: int, height: int) \-> None
+.B ResizableSplit.split_size() \-> int
 .PP
-Move and resize a floatingWindow.
+The size of the main part, in cells.
+.SH METHOD
+.B ResizableSplit.set_split_size(cells: int) \-> None
+.PP
+Move the divider.
+.SH CLASS
+.B Tui.Collapsible
+.PP
+A line with a label that shows or hides the child when the user activates it. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Collapsible(label: str, child: Component, open?: bool) \-> Collapsible
+.PP
+A collapsible, closed unless open is true.
+.SH METHOD
+.B Collapsible.label() \-> str
+.PP
+The label.
+.SH METHOD
+.B Collapsible.set_label(text: str) \-> None
+.PP
+Change the label.
+.SH METHOD
+.B Collapsible.is_open() \-> bool
+.PP
+Whether it is open.
+.SH METHOD
+.B Collapsible.set_open(on: bool) \-> None
+.PP
+Open or close it.
+.SH CLASS
+.B Tui.Maybe
+.PP
+A component shown and active only while a condition holds. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Maybe(child: Component, shown: bool | function) \-> Maybe
+.PP
+The child, shown and active only while shown is true. shown is a bool (change it with set_shown) or a function called at every draw.
+.SH METHOD
+.B Maybe.is_shown() \-> bool
+.PP
+Whether the child is shown (for a Maybe made with a bool).
+.SH METHOD
+.B Maybe.set_shown(on: bool) \-> None
+.PP
+Show or hide.
+.SH CLASS
+.B Tui.Modal
+.PP
+A page with a dialog drawn over it. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Modal(main: Component, dialog: Component, shown?: bool) \-> Modal
+.PP
+main, with dialog drawn centered over it and taking all events while shown is true (change it with set_shown).
+.SH METHOD
+.B Modal.is_shown() \-> bool
+.PP
+Whether the dialog is shown.
+.SH METHOD
+.B Modal.set_shown(on: bool) \-> None
+.PP
+Show or hide.
+.SH CLASS
+.B Tui.Hoverable
+.PP
+A component that knows when the mouse is over it. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Hoverable(child: Component, on_change?: function) \-> Hoverable
+.PP
+The child, with knowledge of the mouse being over it: read it with is_hovered(), or get on_change(bool) at every change.
+.SH METHOD
+.B Hoverable.is_hovered() \-> bool
+.PP
+Whether the mouse is over the child.
+.SH CLASS
+.B Tui.FloatingWindow
+.PP
+A window the user can drag and resize with the mouse; put several in a Stacked. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.FloatingWindow(inner: Component, options?: dict) \-> FloatingWindow
+.PP
+A window around inner. options: "title", "left", "top", "width", "height" (cells), "resize_left", "resize_right", "resize_top", "resize_down" (bools, default true), "render" (a function that draws it from a WindowState).
+.SH METHOD
+.B FloatingWindow.title() \-> str
+.PP
+The title.
+.SH METHOD
+.B FloatingWindow.set_title(text: str) \-> None
+.PP
+Change the title.
+.SH METHOD
+.B FloatingWindow.position() \-> vector
+.PP
+The <left, top> of the window.
+.SH METHOD
+.B FloatingWindow.size() \-> vector
+.PP
+The <width, height> of the window.
+.SH METHOD
+.B FloatingWindow.set_geometry(left: int, top: int, width: int, height: int) \-> None
+.PP
+Move and resize the window.
+.SH CLASS
+.B Tui.Renderer
+.PP
+A component drawn by a y\-\- function. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Renderer(draw: function, child?: Component) \-> Renderer
+.PP
+With a child: draw() returns the Element (usually built around child.render()), and the child gets the events. Without: draw(focused) returns the Element, and the component can take the focus.
+.SH CLASS
+.B Tui.CatchEvent
+.PP
+A component that looks at every event before its child does. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.CatchEvent(child: Component, handler: function) \-> CatchEvent
+.PP
+The child, with handler(event) asked first about every event: true means the event is used up, false passes it on to the child.
+.SH CLASS
+.B Tui.Custom
+.PP
+A component whose behaviour is written in y\-\-. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B Tui.Custom(parts: dict) \-> Custom
+.PP
+parts: "render" (a function (focused) that returns the Element), "event" (a function (event) that returns true when it used the event), "animation" (a function (seconds) called while an animation runs), "focusable" (default true), "children" (a list of components that get the events the event function leaves).
 .SH CLASS
 .B Tui.Animator
 .PP
-A number that moves from one value to another over a time, along an easing curve. Call advance with the time that passed (from the "animation" function of a custom component). Owns a resource: released by close(), by `delete`, or when the last reference dies.
+A number that moves from one value to another over a time, along an easing curve. Call advance with the time that passed (from the "animation" function of a Custom component). Owns a resource: released by close(), by `delete`, or when the last reference dies.
 .SH CONSTRUCTOR
-.B Tui.Animator(from: float, to: float, seconds: float, easing?: str, delaySeconds?: float) \-> Animator
+.B Tui.Animator(from: float, to: float, seconds: float, easing?: Easing, delay_seconds?: float) \-> Animator
 .PP
-A value that goes from `from` to `to` in `seconds` (easing default "linear"), after an optional delay.
+A value that goes from `from` to `to` in `seconds` (easing default LINEAR), after an optional delay.
+.SH STATIC
+.B Animator.ease(easing: Easing, t: float) \-> float
+.PP
+An easing curve at t (0 to 1): how far along a movement is after that share of its time.
 .SH METHOD
 .B Animator.close() \-> None
 .PP
@@ -1114,11 +1666,15 @@ The value it is moving to.
 .SH CLASS
 .B Tui.App
 .PP
-Runs a component on the terminal. While loop() runs, the component's functions run on the program's thread; a y\-\- error in one of them ends the loop and is raised by loop(). Owns a resource: released by close(), by `delete`, or when the last reference dies.
+Runs a component on the terminal. While loop() runs, the component's functions run on the program's thread; a y\-\- error in one of them ends the loop and is raised by loop(). The terminal is set up when the loop starts and given back when it ends or the App is freed. Owns a resource: released by close(), by `delete`, or when the last reference dies.
 .SH CONSTRUCTOR
-.B Tui.App(mode: str, width?: int, height?: int) \-> App
+.B Tui.App(mode: AppMode, width?: int, height?: int) \-> App
 .PP
-mode is "fullscreen" (the whole terminal, on the alternate screen), "fullscreenPrimary" (the whole terminal, drawn on the normal screen), "fitComponent" (as much room as the component asks, below the prompt), "terminalOutput" (the terminal's width, as high as the component) or "fixed" (width x height cells).
+mode is an AppMode: FULLSCREEN, FULLSCREEN_PRIMARY, FIT_COMPONENT, TERMINAL_OUTPUT, or FIXED (width x height cells, both needed).
+.SH STATIC
+.B App.exit_running() \-> None
+.PP
+End the loop of the App that is running now, if there is one.
 .SH METHOD
 .B App.close() \-> None
 .PP
@@ -1132,47 +1688,47 @@ True once the resource was released.
 .PP
 Show the component and handle the user's input until exit() is called (from a component's function or a posted one). Blocks.
 .SH METHOD
-.B App.runOnce(component: Component) \-> bool
+.B App.run_once(component: Component) \-> bool
 .PP
 Handle what is waiting (input, posted functions), redraw if needed, and return at once: for a program with its own main loop. False once exit() was called; the next call starts again.
 .SH METHOD
-.B App.runOnceBlocking(component: Component) \-> bool
+.B App.run_once_blocking(component: Component) \-> bool
 .PP
-Like runOnce, but wait until there is something to handle.
+Like run_once, but wait until there is something to handle.
 .SH METHOD
 .B App.exit() \-> None
 .PP
-End loop() (or make runOnce return false) after the current event.
+End loop() (or make run_once return false) after the current event.
 .SH METHOD
 .B App.post(task: function) \-> None
 .PP
 Run task() on the program's thread inside the loop, after the current event; then redraw.
 .SH METHOD
-.B App.postEvent(event: Event | str) \-> None
+.B App.post_event(event: Event | Key | str) \-> None
 .PP
-Send an event (an Event or a key name) to the component as if the user had made it.
+Send an event (an Event, a Key member, or a character) to the component as if the user had made it.
 .SH METHOD
-.B App.requestAnimationFrame() \-> None
+.B App.request_animation_frame() \-> None
 .PP
 Draw again soon, and give the components' animation functions the time that passed: call it from an animation function to keep animating.
 .SH METHOD
-.B App.trackMouse(on: bool) \-> None
+.B App.track_mouse(on: bool) \-> None
 .PP
 Read the mouse (default on). Call before loop.
 .SH METHOD
-.B App.handlePipedInput(on: bool) \-> None
+.B App.handle_piped_input(on: bool) \-> None
 .PP
 When the program's input is a pipe, read the keyboard from the terminal instead (default on). Call before loop.
 .SH METHOD
-.B App.forceHandleCtrlC(on: bool) \-> None
+.B App.force_handle_ctrl_c(on: bool) \-> None
 .PP
 true: Ctrl+C ends the loop even when a component uses the key. false: Ctrl+C is an ordinary event only.
 .SH METHOD
-.B App.forceHandleCtrlZ(on: bool) \-> None
+.B App.force_handle_ctrl_z(on: bool) \-> None
 .PP
 true: Ctrl+Z suspends the program even when a component uses the key.
 .SH METHOD
-.B App.withRestoredIO(task: function) \-> None
+.B App.with_restored_io(task: function) \-> None
 .PP
 Leave the interface, give the terminal back for task() (to run a shell or an editor, or to print), then return to the interface.
 .SH METHOD
@@ -1180,14 +1736,14 @@ Leave the interface, give the terminal back for task() (to run a shell or an edi
 .PP
 The text the user selected with the mouse.
 .SH METHOD
-.B App.onSelectionChange(handler: function) \-> None
+.B App.on_selection_change(handler: function) \-> None
 .PP
 Call handler() whenever the selected text changes.
 .SH METHOD
-.B App.terminalInfo() \-> dict
+.B App.terminal_info() \-> TerminalInfo
 .PP
-What the terminal said about itself once the loop started: {"name", "version", "emulator", "emulatorVersion", "capabilities" (list of str)}.
+What the terminal said about itself once the loop started.
 .SH METHOD
-.B App.isRunning() \-> bool
+.B App.is_running() \-> bool
 .PP
 True while this App's loop runs.

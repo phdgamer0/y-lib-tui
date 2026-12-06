@@ -12,10 +12,20 @@ true false true true true true
 │c╏d│
 ╰─┸─╯
 true true
-Tui.TableSelection.border: unknown border style 'zigzag', use "light", "dashed", "heavy", "double", "rounded" or "empty"
-true
-Tui.TableSelection.decorateAlternateRow: every must be at least 1
+Tui.TableSelection.border: argument 1 'border' must be BorderStyle, got int
+Tui.TableSelection.decorate: argument 1 'style' must be Style | function, got int
+Tui.TableSelection.decorate: argument 1 'style' must be Style | function, got str
+Tui.TableSelection.decorate_alternate_row: every must be at least 1
 Tui.Table: expected an Element or a str, got int
+Tui.Table: a table needs at least one row with one cell
+Tui.Table: a table needs at least one row with one cell
+Tui.Table: argument 1 'rows' must be list[list], got list
+Tui.Table.select_cell: column 3 is outside the table (3 columns; negative counts from the end)
+Tui.Table.select_row: row 4 is outside the table (4 rows; negative counts from the end)
+Tui.Table.select_row: row -5 is outside the table (4 rows; negative counts from the end)
+Tui.Table.select_columns: column 3 is outside the table (3 columns; negative counts from the end)
+Tui.Table.select_rectangle: row 9 is outside the table (4 rows; negative counts from the end)
+true true
 ┌────────────────────┐
 │h▄▄▖    ⣀⠤@⢄⡀▄▄▄▄▖⠁▗│
 │▝▄▄▞⠑⠢⢤⡊    ▀████▛▘▖│
@@ -35,5 +45,11 @@ true true
  │AB│
  └──┘
 Tui.Canvas: width and height must be from 1 to 8000
-true
-true
+Tui.Canvas.point_circle: argument 4 'style' must be Color | Palette | vector | list | Cell | dict, got str
+Tui.Canvas.circle: radius must not be negative
+Tui.Canvas.ellipse: radii must not be negative
+Tui.Canvas.line: coordinates and sizes must be within -100000 and 100000, got 99999999
+Tui.Canvas.cell: bad style entry "sparkle" (use "color", "bgcolor", "character": str, and the bools "bold", "dim", "italic", "inverted", "underlined", "underlined_double", "blink", "strikethrough", "automerge")
+Tui.Canvas.screen: argument 3 'screen' must be Screen, got Canvas
+Tui.Canvas.drawn_by: give both width and height (at least 1), or neither
+true true

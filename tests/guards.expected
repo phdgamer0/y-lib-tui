@@ -1,0 +1,61 @@
+
+
+ 
+
+
+╭────────╮
+│→       │
+╰────────╯
+ 
+
+false true 0 []
+Tui.Menu.set_selected: index 0 out of range (0)
+╭────────╮
+│↓       │
+├────────┤
+╰────────╯
+
+false Empt
+ Empt
+ false
+    
+▐
+▐▌
+▟▙▄▄▄
+
+g
+ g
+
+8
+Tui.Gradient.stop: position must be from 0 to 1
+true
+Tui.Component.add: the component is an ancestor of this one
+Tui.Component.add: a component cannot be its own child
+1 1
+1
+blank
+ 
+
+a
+ ab
+c
+
+true true
+Tui.Screen: width and height must be from 1 to 2000, and at most 1000000 cells together
+Tui.Element.to_screen: width and height must be from 0 to 2000, and at most 1000000 cells together
+Tui.Element.width: 5000000000 is too big (limit: one billion)
+Tui.Element.flex_factor: 3000000000 is too big (limit: one billion)
+Tui.Slider: 5000000000 is too big (limit: one billion)
+Tui.FloatingWindow: option "left" is out of range (limit: one billion)
+Tui.Event.mouse: 5000000000 is too big (limit: one billion)
+Tui.FlexConfig: gap_x and gap_y must be from 0 to 10000
+Tui.Element.focus_position: 5000000000 is too big (limit: one billion)
+true ██████
+ 
+
+true false
+10 日 true []
+Tui.Canvas.circle: radius must be at most 500
+Tui.Canvas.ellipse: radii must be at most 500
+true
+true

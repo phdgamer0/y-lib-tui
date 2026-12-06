@@ -1,6 +1,6 @@
 import Tui
 
-let app = Tui.App("fixed", 20, 3)
+let app = Tui.App(Tui.AppMode.FIXED, 20, 3)
 let steps = []
 let count = 0
 
@@ -12,7 +12,9 @@ define function bump(): {
     }
 }
 
-let again = Tui.App("fixed", 20, 3)
+let again = Tui.App(Tui.AppMode.FIXED, 20, 3)
+let fourth = Tui.App(Tui.AppMode.FIXED, 20, 3)
+let fifth = Tui.App(Tui.AppMode.FIXED, 20, 3)
 define function bumpAgain(): {
     count = count + 1
     again.exit()
@@ -20,8 +22,8 @@ define function bumpAgain(): {
 
 define function later(): {
     steps.append("posted ran")
-    app.postEvent("Return")
-    app.postEvent("Return")
+    app.post_event(Tui.Key.RETURN)
+    app.post_event(Tui.Key.RETURN)
 }
 
 define function boom(): {
@@ -29,31 +31,54 @@ define function boom(): {
 }
 
 define function main(): {
-    let button = Tui.button("press", bump)
-    println(app.isRunning())
-    app.trackMouse(false)
-    app.forceHandleCtrlC(true)
+    let button = Tui.Button("press", bump)
+    println(app.is_running())
+    app.track_mouse(false)
+    app.force_handle_ctrl_c(true)
     app.post(later)
     app.loop(button)
-    println(steps, count, app.isRunning())
+    println(steps, count, app.is_running())
 
-    ~ runOnce, from the program's own loop
-    again.trackMouse(false)
-    let b2 = Tui.button("x", bumpAgain)
-    let alive = again.runOnce(b2)
-    again.postEvent("Return")
+    ~ run_once, from the program's own loop
+    again.track_mouse(false)
+    let b2 = Tui.Button("x", bumpAgain)
+    let alive = again.run_once(b2)
+    again.post_event(Tui.Key.RETURN)
     let rounds = 1
-    while again.runOnce(b2) and rounds < 50 do: {
+    while again.run_once(b2) and rounds < 50 do: {
         rounds = rounds + 1
     }
     println(alive, count, rounds < 50)
 
     ~ an error in a component's function ends the loop and reaches the program
-    let third = Tui.App("fixed", 20, 3)
-    third.trackMouse(false)
+    let third = Tui.App(Tui.AppMode.FIXED, 20, 3)
+    third.track_mouse(false)
     third.post(boom)
-    try: { third.loop(Tui.button("y", bump)) } catch ValueError as e do: { println("raised by loop:", e.message) }
-    try: { Tui.App("sideways") } catch Error as e do: { println(e.message) }
-    try: { Tui.App("fixed") } catch Error as e do: { println(e.message) }
-    Tui.exitApp()
+    try: { third.loop(Tui.Button("y", bump)) } catch ValueError as e do: { println("raised by loop:", e.message) }
+    try: { Tui.App(7) } catch Error as e do: { println(e.message) }
+    try: { Tui.App(Tui.AppMode.FIXED) } catch Error as e do: { println(e.message) }
+    try: { Tui.App(Tui.AppMode.FIXED, 5000, 5) } catch Error as e do: { println(e.message) }
+    try: { third.loop(Tui.Text("not a component")) } catch Error as e do: { println(e.message) }
+    Tui.App.exit_running()
+
+    ~ posted tasks and the terminal facts, with the loop ended by a posted exit
+    fourth.track_mouse(false)
+    fourth.handle_piped_input(false)
+    fourth.force_handle_ctrl_z(false)
+    fourth.on_selection_change(define lambda function(): { println("selection moved") })
+    fourth.post(define lambda function(): {
+        println(fourth.is_running(), fourth.selection() === "")
+        fourth.exit()
+    })
+    fourth.loop(Tui.Renderer(define lambda function(_f): { return Tui.Text("hello") }))
+    let info = fourth.terminal_info()
+    println(info.name === "" or info.name !== "", info.capabilities)
+    try: { fourth.with_restored_io(define lambda function(): { println("never") }) } catch Error as e do: { println(e.message) }
+    fourth.request_animation_frame()
+    fifth.track_mouse(false)
+    fifth.post(define lambda function(): {
+        fifth.with_restored_io(define lambda function(): { println("terminal handed back") })
+        fifth.exit()
+    })
+    fifth.loop(Tui.Renderer(define lambda function(_f): { return Tui.Text("again") }))
 }

@@ -1,0 +1,81 @@
+import Tui
+
+define function wild(_width, _height): {
+    return [-5, 1000, 3, 0.5, "x"]
+}
+define function nothing(): { return None }
+define function blank(_f): { return Tui.Text("blank") }
+
+define function empties(): {
+    println(Tui.Menu([]).render().to_text(8, 2), Tui.Radiobox([]).render().to_text(8, 2))
+    println(Tui.Dropdown([]).render().to_text(10, 3), Tui.Toggle([]).render().to_text(8, 1))
+    let m = Tui.Menu([])
+    println(m.on_event(Tui.Key.ARROW_DOWN), m.on_event(Tui.Key.RETURN), m.selected(), m.entries())
+    try: { m.set_selected(0) } catch Error as e do: { println(e.message) }
+    let d = Tui.Dropdown([])
+    d.set_open(true)
+    d.on_event(Tui.Key.ARROW_DOWN)
+    println(d.render().to_text(10, 4))
+    println(Tui.Vertical([]).on_event(Tui.Key.ARROW_DOWN), Tui.Horizontal([]).render().to_text(4, 1), Tui.Tab([]).render().to_text(4, 1), Tui.Stacked([]).on_event(Tui.Key.TAB))
+    println(Tui.HBox([]).to_text(), Tui.GridBox([]).to_text(), Tui.GridBox([[]]).to_text(), Tui.Flexbox([]).to_text(), Tui.DBox([]).to_text())
+}
+
+define function odd(): {
+    println(Tui.Graph(wild).to_text(5, 3))
+    println(Tui.Text("g").bgcolor(Tui.Gradient()).to_text(), Tui.Text("g").color(Tui.Gradient([Tui.Color.RED])).to_text())
+    let g = Tui.Gradient([Tui.Color.RED, Tui.Color.BLUE])
+    g.stop(Tui.Color.GREEN, 0.0)
+    g.stop(Tui.Color.GREEN, 1.0)
+    g.stop(Tui.Color.GREEN, 0.5)
+    println(Tui.Text("gradient").bgcolor(g).to_screen().width())
+    try: { g.stop(Tui.Color.RED, 2.0) } catch Error as e do: { println(e.message) }
+    let a = Tui.Button("a", nothing)
+    let split = Tui.ResizableSplit(a, a, Tui.Direction.UP)
+    println(split.render().to_text(6, 4) !== "")
+    let v = Tui.Vertical([a])
+    let w = Tui.Vertical([v])
+    try: { v.add(w) } catch Error as e do: { println(e.message) }
+    try: { v.add(v) } catch Error as e do: { println(e.message) }
+    println(w.child_count(), v.child_count())
+    v.add(Tui.Button("b", nothing))
+    v.child_at(1).detach()
+    println(v.child_count())
+    let r = Tui.Renderer(blank)
+    println(r.render().to_text(), Tui.Renderer(define lambda function(): { return 5 }, Tui.Button("k", nothing)).render().to_text())
+    println(Tui.Table([["a"]]).to_element().to_text(), Tui.Table([["a", "b"], ["c"]]).to_element().to_text())
+    println(Tui.Screen(1, 1).cell(0, 0).character === "", Tui.Screen(1, 1).to_ansi() !== "")
+    try: { Tui.Screen(2000, 2000) } catch Error as e do: { println(e.message) }
+    try: { Tui.Text("x").to_screen(2000, 2000) } catch Error as e do: { println(e.message) }
+    try: { Tui.Text("x").width(5000000000) } catch Error as e do: { println(e.message) }
+    try: { Tui.Text("x").flex_factor(3000000000, 1) } catch Error as e do: { println(e.message) }
+    try: { Tui.Slider(1, 0, 5000000000) } catch Error as e do: { println(e.message) }
+    try: { Tui.FloatingWindow(a, {"left": 1e12}) } catch Error as e do: { println(e.message) }
+    try: { Tui.Event.mouse(5000000000, 1) } catch Error as e do: { println(e.message) }
+    try: { Tui.Flexbox([], Tui.FlexConfig(None, None, None, None, None, 99999)) } catch Error as e do: { println(e.message) }
+    try: { Tui.Spinner(1, 1).bold().focus_position(5000000000, 0) } catch Error as e do: { println(e.message) }
+    println(Tui.Spinner(30, 99999999).to_text() !== "x", Tui.Gauge(7.5).to_text(6, 1), Tui.Gauge(-3.0).to_text(6, 1))
+    let e = Tui.Event.special("\x00\x01")
+    println(e.kind === Tui.EventKind.OTHER, Tui.Button("e", nothing).on_event(e))
+    let wide = Tui.Text("日本語です").to_screen()
+    println(wide.width(), wide.cell(0, 0).character, wide.cell(1, 0).character === "", Tui.Terminal.glyphs(""))
+    let c = Tui.Canvas(10, 10)
+    c.cell(-100, -100, Tui.Cell("x"))
+    c.cell(100000, 100000, Tui.Cell("x"))
+    c.style(-1, -1, Tui.Color.RED)
+    c.text(-50, -50, "clipped")
+    c.text(1000, 5, "clipped")
+    c.block_circle(0, 0, 0)
+    c.point_circle(5, 5, 500)
+    try: { c.point_circle(5, 5, 501) } catch Error as e do: { println(e.message) }
+    try: { c.block_ellipse(5, 5, 4, 90000) } catch Error as e do: { println(e.message) }
+    println(c.to_element().to_text(5, 3) !== "x")
+    let big = Tui.Canvas(8000, 8000)
+    big.point(7999, 7999)
+    println(big.cell_at(3999, 1999) !== "")
+}
+
+define function main(): {
+    Tui.Terminal.set_fallback_size(80, 24)
+    empties()
+    odd()
+}
