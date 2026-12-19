@@ -1,0 +1,9 @@
+{
+  "name": "Tui",
+  "description": "Terminal user interfaces.",
+  "version": "0.1.0",
+  "kind": "cpp",
+  "entry": "liby-tui.so",
+  "abi": 1,
+  "dependencies": {}
+}
