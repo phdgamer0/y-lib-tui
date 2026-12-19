@@ -63,7 +63,7 @@ inline bool isInstanceOf(const Value &v, const char *cls) {
 	return false;
 }
 inline Value dictOf(const std::vector<std::pair<std::string, Value>> &kv) {
-	std::unordered_map<Value, Value, ValueHash, ValueEqual> items;
+	ValueMap items;
 	for (const auto &p : kv)
 		items[Value::String(p.first)] = p.second;
 	return Value::Dict(items);
