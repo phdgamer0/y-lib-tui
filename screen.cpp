@@ -158,7 +158,7 @@ static ColorV colorVOf(const Value &v, const std::string &fn, int l, int c) {
 		uint8_t *dst[4] = {&r.r, &r.g, &r.b, &r.a};
 		for (size_t i = 0; i < s->size(); i++) {
 			double d;
-			if (!numberOf((*s)[i], d) || d < 0 || d > 255 || d != (long long)d)
+			if (!numberOf((*s)[i], d) || d < 0 || d > 255 || d != (double)(long long)d)
 				throw ValueError(fn + ": the numbers of a color must be ints from 0 to 255", l, c);
 			*dst[i] = (uint8_t)d;
 		}

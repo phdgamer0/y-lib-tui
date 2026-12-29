@@ -914,7 +914,7 @@ void registerComponents(Module &m) {
 	}
 	for (Class *k : {myp, mdp}) {
 		k->method("is_shown", {}, "bool", k == myp ? "Whether the child is shown (for a Maybe made with a bool)." : "Whether the dialog is shown.", [](Args &a) { return Value::Bool(stateOf(a)->flag); });
-		k->method("set_shown", {{"on", "bool"}}, "None", "Show or hide.", [k](Args &a) {
+		k->method("set_shown", {{"on", "bool"}}, "None", "Show or hide.", [](Args &a) {
 			State *st = stateOf(a);
 			if (st->byFunction)
 				throw TypeError("Tui.Maybe.set_shown: this Maybe is decided by a function, not a bool", a.line, a.col);

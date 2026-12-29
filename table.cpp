@@ -50,7 +50,7 @@ void registerTable(Module &m) {
 		return (int)v;
 	};
 	T.method("select_all", {}, "TableSelection", "The whole table.", [sp, table](Args &a) { return sp->make(new Sel{table(a), table(a)->SelectAll()}); });
-	T.method("select_cell", {{"column", "int"}, {"row", "int"}}, "TableSelection", "One cell. A negative index counts from the end.", [sp, table, idx](Args &a) {
+	T.method("select_cell", {{"column", "int"}, {"row", "int"}}, "TableSelection", "One cell. A negative index counts from the end.", [sp, idx](Args &a) {
 		auto *v = a.handle<TableV>();
 		int c = idx(a, 0, v->cols, "column", "select_cell"), r = idx(a, 1, v->rows, "row", "select_cell");
 		return sp->make(new Sel{v->table, v->table->SelectCell(c, r)});
