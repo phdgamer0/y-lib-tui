@@ -107,3 +107,9 @@ and an `App` of mode `FIXED`); they also pass under AddressSanitizer.
 - Spinner animations have no names in FTXUI: `Spinner(style, frame)` takes the index (0 to 21).
 - The tests run the App only in a fixed size without a real terminal; full screen, mouse and Ctrl+Z on a real
   terminal were not run.
+
+## Code of other projects
+
+The library file contains FTXUI 7.0.3 on every system, linked statically. CMake downloads it from GitHub.
+
+- FTXUI 7.0.3. MIT licence: [LICENSE](https://github.com/ArthurSonzogni/FTXUI/blob/v7.0.3/LICENSE).
