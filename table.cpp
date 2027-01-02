@@ -24,7 +24,7 @@ static std::function<void(Cell &)> styleArg(Args &a, size_t i, const std::string
 void registerTable(Module &m) {
 	Class &T = m.cls("Table", "A grid of cells with borders, separators and styles for rows, columns and single cells. Select a part, style it, then take to_element().");
 	T.resource([](void *p) { delete static_cast<TableV *>(p); });
-	T.ctor({{"rows", "list[list]"}}, "A table from a list of rows; a cell is a str or an Element.", [](Args &a) -> void * {
+	T.ctor({{"rows", "list[list[" T_ELEMENT "]]"}}, "A table from a list of rows; a cell is a str or an Element.", [](Args &a) -> void * {
 		std::vector<std::vector<Element>> rows;
 		int cols = 0;
 		for (const auto &r : static_cast<ListObject *>(a.v(0).ref.get())->elements) {
@@ -146,7 +146,7 @@ void registerTable(Module &m) {
 			throw ValueError("Tui.Canvas: width and height must be from 1 to 8000", a.line, a.col);
 		return new Canvas((int)a.i(0), (int)a.i(1));
 	});
-	C.staticFn("drawn_by", {{"draw", "function"}, {"width?", "int"}, {"height?", "int"}}, "Element", "An element drawn by a function: draw(canvas) is called at every redraw with a blank Canvas of the room the element gets (or width x height dots), so the picture follows the size of the window.", [](Args &a) {
+	C.staticFn("drawn_by", {{"draw", "function[(Canvas) -> None]"}, {"width?", "int"}, {"height?", "int"}}, "Element", "An element drawn by a function: draw(canvas) is called at every redraw with a blank Canvas of the room the element gets (or width x height dots), so the picture follows the size of the window.", [](Args &a) {
 		if (a.has(1) != a.has(2) || (a.has(1) && (a.i(1) < 1 || a.i(2) < 1)))
 			throw ValueError("Tui.Canvas.drawn_by: give both width and height (at least 1), or neither", a.line, a.col);
 		Value f = a.v(0);
@@ -231,7 +231,7 @@ void registerTable(Module &m) {
 		a.handle<Canvas>()->Style((int)a.i(0), (int)a.i(1), styleArg(a, 2, "Tui.Canvas.style"));
 		return Value::None();
 	});
-	C.method("cell", {{"x", "int"}, {"y", "int"}, {"cell", "Cell | dict"}}, "None", "Put a whole cell (a Cell, or a dict of attributes with \"character\") at the cell that holds dot (x, y).", [lim](Args &a) {
+	C.method("cell", {{"x", "int"}, {"y", "int"}, {"cell", "Cell | dict[str, " T_COLOR " | str | bool]"}}, "None", "Put a whole cell (a Cell, or a dict of attributes with \"character\") at the cell that holds dot (x, y).", [lim](Args &a) {
 		lim(a, 0, 2, "cell");
 		Cell cell;
 		stylizerOf(a.v(2), "Tui.Canvas.cell", a.line, a.col)(cell);

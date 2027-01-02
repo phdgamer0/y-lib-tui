@@ -74,7 +74,7 @@ void registerApp(Module &m) {
 			p->Exit();
 		return Value::None();
 	});
-	A.method("post", {{"task", "function"}}, "None", "Run task() on the program's thread inside the loop, after the current event; then redraw.", [app](Args &a) {
+	A.method("post", {{"task", T_ACTION}}, "None", "Run task() on the program's thread inside the loop, after the current event; then redraw.", [app](Args &a) {
 		Value f = a.v(0);
 		app(a)->Post([f] { safeCall(f, {}); });
 		return Value::None();
@@ -103,7 +103,7 @@ void registerApp(Module &m) {
 		app(a)->ForceHandleCtrlZ(a.b(0));
 		return Value::None();
 	});
-	A.method("with_restored_io", {{"task", "function"}}, "None", "Leave the interface, give the terminal back for task() (to run a shell or an editor, or to print), then return to the interface.", [app](Args &a) {
+	A.method("with_restored_io", {{"task", T_ACTION}}, "None", "Leave the interface, give the terminal back for task() (to run a shell or an editor, or to print), then return to the interface.", [app](Args &a) {
 		Value f = a.v(0);
 		if (App::Active() != app(a))
 			throw ValueError("Tui.App.with_restored_io: only while this App's loop runs (call it from a component's function or a posted one)", a.line, a.col);
@@ -112,7 +112,7 @@ void registerApp(Module &m) {
 		return Value::None();
 	});
 	A.method("selection", {}, "str", "The text the user selected with the mouse.", [app](Args &a) { return Value::String(app(a)->GetSelection()); });
-	A.method("on_selection_change", {{"handler", "function"}}, "None", "Call handler() whenever the selected text changes.", [app](Args &a) {
+	A.method("on_selection_change", {{"handler", T_ACTION}}, "None", "Call handler() whenever the selected text changes.", [app](Args &a) {
 		Value f = a.v(0);
 		app(a)->SelectionChange([f] { safeCall(f, {}); });
 		return Value::None();

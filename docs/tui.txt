@@ -114,7 +114,7 @@ CLASS: Tui.Cell
     One character cell of a Screen: its character, colors and attributes. All of them are fields, which you may change. A cell given where a style is asked replaces the whole cell; a dict {"bold": true, ...} changes only what it names (keys: color, bgcolor, character, bold, dim, italic, inverted, underlined, underlined_double, blink, strikethrough, automerge).
 
 
-CONSTRUCTOR: Tui.Cell(character?: str, color?: Color | Palette | vector | list, bgcolor?: Color | Palette | vector | list) -> Cell
+CONSTRUCTOR: Tui.Cell(character?: str, color?: Color | Palette | vector[num] | list[num], bgcolor?: Color | Palette | vector[num] | list[num]) -> Cell
     A cell showing the character (default none) in the colors (default: the terminal's own). Fields: character, color, bgcolor, bold, dim, italic, inverted, underlined, underlined_double, blink, strikethrough, automerge (bools), link (str, set only on cells read from a Screen).
 
 
@@ -218,15 +218,15 @@ STATIC: Color.palette_info(index: int | Palette) -> ColorInfo
     What FTXUI knows about a palette color.
 
 
-METHOD: Color.mix(other: Color | Palette | vector | list, t: float) -> Color
+METHOD: Color.mix(other: Color | Palette | vector[num] | list[num], t: float) -> Color
     The color at t (0 to 1) on the way from this color to other.
 
 
-METHOD: Color.blend(over: Color | Palette | vector | list) -> Color
+METHOD: Color.blend(over: Color | Palette | vector[num] | list[num]) -> Color
     over laid on this color, using over's alpha.
 
 
-METHOD: Color.rgb() -> vector
+METHOD: Color.rgb() -> vector[int]
     The color as <red, green, blue> (a palette color as FTXUI's table has it; the default color is <0, 0, 0>).
 
 
@@ -258,7 +258,7 @@ CLASS: Tui.Gradient
     A color that changes along a line, for Element.color and Element.bgcolor. Owns a resource: released by close(), by `delete`, or when the last reference dies.
 
 
-CONSTRUCTOR: Tui.Gradient(colors?: list, angle?: float) -> Gradient
+CONSTRUCTOR: Tui.Gradient(colors?: list[Color | Palette | vector[num] | list[num]], angle?: float) -> Gradient
     A gradient through the given colors, evenly spread. angle in degrees: 0 goes left to right, 90 top to bottom.
 
 
@@ -270,7 +270,7 @@ METHOD: Gradient.closed() -> bool
     True once the resource was released.
 
 
-METHOD: Gradient.stop(color: Color | Palette | vector | list, position?: float) -> None
+METHOD: Gradient.stop(color: Color | Palette | vector[num] | list[num], position?: float) -> None
     Add a color, at a position from 0 to 1 (without one, the stops are spread evenly).
 
 
@@ -302,7 +302,7 @@ METHOD: Screen.height() -> int
     Number of rows.
 
 
-METHOD: Screen.size() -> vector
+METHOD: Screen.size() -> vector[int]
     <width, height> in cells.
 
 
@@ -330,11 +330,11 @@ METHOD: Screen.cell(x: int, y: int) -> Cell
     A copy of one cell; changing it does not change the screen (use set_cell).
 
 
-METHOD: Screen.set_cell(x: int, y: int, style: Cell | dict | Color | Palette | vector | list) -> None
+METHOD: Screen.set_cell(x: int, y: int, style: Color | Palette | vector[num] | list[num] | Cell | dict[str, Color | Palette | vector[num] | list[num] | str | bool]) -> None
     Change one cell: a Cell replaces it, a dict changes the attributes it names, a color sets the text color.
 
 
-METHOD: Screen.cursor_position() -> vector
+METHOD: Screen.cursor_position() -> vector[int]
     Where the terminal's cursor goes when this screen is printed, as <x, y>.
 
 
@@ -354,7 +354,7 @@ CLASS: Tui.Terminal
     Facts about the terminal and settings of how things are drawn. Used through the class: Terminal.size().
 
 
-STATIC: Terminal.size() -> vector
+STATIC: Terminal.size() -> vector[int]
     The terminal's <width, height> in cells.
 
 
@@ -534,15 +534,15 @@ METHOD: Element.nothing() -> Element
     No change.
 
 
-METHOD: Element.color(color: Color | Palette | vector | list | Gradient) -> Element
+METHOD: Element.color(color: Color | Palette | vector[num] | list[num] | Gradient) -> Element
     Text color: a color, or a Gradient.
 
 
-METHOD: Element.bgcolor(color: Color | Palette | vector | list | Gradient) -> Element
+METHOD: Element.bgcolor(color: Color | Palette | vector[num] | list[num] | Gradient) -> Element
     Background color: a color, or a Gradient.
 
 
-METHOD: Element.border(style?: BorderStyle | Cell, color?: Color | Palette | vector | list) -> Element
+METHOD: Element.border(style?: BorderStyle | Cell, color?: Color | Palette | vector[num] | list[num]) -> Element
     A border around the element, in a BorderStyle (LIGHT default) or drawn with the character of a Cell; color is the color of the border.
 
 
@@ -610,27 +610,27 @@ METHOD: Element.hyperlink(url: str) -> Element
     Make the element a link, in terminals that support links.
 
 
-METHOD: Element.selection_color(color: Color | Palette | vector | list) -> Element
+METHOD: Element.selection_color(color: Color | Palette | vector[num] | list[num]) -> Element
     Text color of the part the user selects with the mouse.
 
 
-METHOD: Element.selection_foreground_color(color: Color | Palette | vector | list) -> Element
+METHOD: Element.selection_foreground_color(color: Color | Palette | vector[num] | list[num]) -> Element
     Text color of selected text.
 
 
-METHOD: Element.selection_background_color(color: Color | Palette | vector | list) -> Element
+METHOD: Element.selection_background_color(color: Color | Palette | vector[num] | list[num]) -> Element
     Background color of selected text.
 
 
-METHOD: Element.selection_style(style: Cell | dict | Color | Palette | vector | list) -> Element
+METHOD: Element.selection_style(style: Color | Palette | vector[num] | list[num] | Cell | dict[str, Color | Palette | vector[num] | list[num] | str | bool]) -> Element
     The look of selected text: a Cell, or a dict of the attributes to change.
 
 
-METHOD: Element.styled(style: Style | function) -> Element
+METHOD: Element.styled(style: Style | function[(Element) -> Element | str]) -> Element
     Apply a style: a Style member, or a function from Element to Element.
 
 
-METHOD: Element.fit_size() -> vector
+METHOD: Element.fit_size() -> vector[int]
     The <width, height> the element asks for, at most the terminal's.
 
 
@@ -694,11 +694,11 @@ STATIC: Separator.character(character: str) -> Element
     A separator made of one repeated character.
 
 
-STATIC: Separator.h_selector(left: float, right: float, unselected: Color | Palette | vector | list, selected: Color | Palette | vector | list) -> Element
+STATIC: Separator.h_selector(left: float, right: float, unselected: Color | Palette | vector[num] | list[num], selected: Color | Palette | vector[num] | list[num]) -> Element
     A horizontal bar with the part from left to right (in cells) drawn in the selected color: the moving underline of a tab row.
 
 
-STATIC: Separator.v_selector(up: float, down: float, unselected: Color | Palette | vector | list, selected: Color | Palette | vector | list) -> Element
+STATIC: Separator.v_selector(up: float, down: float, unselected: Color | Palette | vector[num] | list[num], selected: Color | Palette | vector[num] | list[num]) -> Element
     The vertical form of h_selector.
 
 ----------------------------------------------------------------------------
@@ -722,7 +722,7 @@ CLASS: Tui.Graph
     A filled graph. Owns a resource: released by close(), by `delete`, or when the last reference dies.
 
 
-CONSTRUCTOR: Tui.Graph(points: function) -> Graph
+CONSTRUCTOR: Tui.Graph(points: function[(int, int) -> list[int]]) -> Graph
     points(width, height) is called when the graph is drawn and returns a list of width ints, each from 0 to height.
 
 ----------------------------------------------------------------------------
@@ -794,7 +794,7 @@ CLASS: Tui.GridBox
     A grid of elements. Owns a resource: released by close(), by `delete`, or when the last reference dies.
 
 
-CONSTRUCTOR: Tui.GridBox(rows: list[list]) -> GridBox
+CONSTRUCTOR: Tui.GridBox(rows: list[list[Element | Component | str]]) -> GridBox
     A grid: a list of rows, each a list of elements. Columns line up.
 
 ----------------------------------------------------------------------------
@@ -858,7 +858,7 @@ CLASS: Tui.Table
     A grid of cells with borders, separators and styles for rows, columns and single cells. Select a part, style it, then take to_element(). Owns a resource: released by close(), by `delete`, or when the last reference dies.
 
 
-CONSTRUCTOR: Tui.Table(rows: list[list]) -> Table
+CONSTRUCTOR: Tui.Table(rows: list[list[Element | Component | str]]) -> Table
     A table from a list of rows; a cell is a str or an Element.
 
 
@@ -914,91 +914,91 @@ METHOD: TableSelection.closed() -> bool
     True once the resource was released.
 
 
-METHOD: TableSelection.decorate(style: Style | function) -> None
+METHOD: TableSelection.decorate(style: Style | function[(Element) -> Element | str]) -> None
     Style the selected part as one block (cells, borders and separators). style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 
 
-METHOD: TableSelection.decorate_cells(style: Style | function) -> None
+METHOD: TableSelection.decorate_cells(style: Style | function[(Element) -> Element | str]) -> None
     Style every selected cell. style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 
 
-METHOD: TableSelection.decorate_border(style: Style | function) -> None
+METHOD: TableSelection.decorate_border(style: Style | function[(Element) -> Element | str]) -> None
     Style the border of the selection. style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 
 
-METHOD: TableSelection.decorate_border_left(style: Style | function) -> None
+METHOD: TableSelection.decorate_border_left(style: Style | function[(Element) -> Element | str]) -> None
     Style the left border. style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 
 
-METHOD: TableSelection.decorate_border_right(style: Style | function) -> None
+METHOD: TableSelection.decorate_border_right(style: Style | function[(Element) -> Element | str]) -> None
     Style the right border. style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 
 
-METHOD: TableSelection.decorate_border_top(style: Style | function) -> None
+METHOD: TableSelection.decorate_border_top(style: Style | function[(Element) -> Element | str]) -> None
     Style the top border. style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 
 
-METHOD: TableSelection.decorate_border_bottom(style: Style | function) -> None
+METHOD: TableSelection.decorate_border_bottom(style: Style | function[(Element) -> Element | str]) -> None
     Style the bottom border. style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 
 
-METHOD: TableSelection.decorate_separator(style: Style | function) -> None
+METHOD: TableSelection.decorate_separator(style: Style | function[(Element) -> Element | str]) -> None
     Style the lines between the selected cells. style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 
 
-METHOD: TableSelection.decorate_separator_vertical(style: Style | function) -> None
+METHOD: TableSelection.decorate_separator_vertical(style: Style | function[(Element) -> Element | str]) -> None
     Style the vertical lines between the selected cells. style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 
 
-METHOD: TableSelection.decorate_separator_horizontal(style: Style | function) -> None
+METHOD: TableSelection.decorate_separator_horizontal(style: Style | function[(Element) -> Element | str]) -> None
     Style the horizontal lines between the selected cells. style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 
 
-METHOD: TableSelection.decorate_alternate_row(style: Style | function, every?: int, shift?: int) -> None
+METHOD: TableSelection.decorate_alternate_row(style: Style | function[(Element) -> Element | str], every?: int, shift?: int) -> None
     Style every n-th row of the selection as a block. every (default 2) and shift (default 0) pick which: with 2 and 0 the 1st, 3rd, ...; with 2 and 1 the 2nd, 4th, ... style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 
 
-METHOD: TableSelection.decorate_alternate_column(style: Style | function, every?: int, shift?: int) -> None
+METHOD: TableSelection.decorate_alternate_column(style: Style | function[(Element) -> Element | str], every?: int, shift?: int) -> None
     Style every n-th column of the selection as a block. every (default 2) and shift (default 0) pick which: with 2 and 0 the 1st, 3rd, ...; with 2 and 1 the 2nd, 4th, ... style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 
 
-METHOD: TableSelection.decorate_cells_alternate_row(style: Style | function, every?: int, shift?: int) -> None
+METHOD: TableSelection.decorate_cells_alternate_row(style: Style | function[(Element) -> Element | str], every?: int, shift?: int) -> None
     Style the cells of every n-th row. every (default 2) and shift (default 0) pick which: with 2 and 0 the 1st, 3rd, ...; with 2 and 1 the 2nd, 4th, ... style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 
 
-METHOD: TableSelection.decorate_cells_alternate_column(style: Style | function, every?: int, shift?: int) -> None
+METHOD: TableSelection.decorate_cells_alternate_column(style: Style | function[(Element) -> Element | str], every?: int, shift?: int) -> None
     Style the cells of every n-th column. every (default 2) and shift (default 0) pick which: with 2 and 0 the 1st, 3rd, ...; with 2 and 1 the 2nd, 4th, ... style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 
 
-METHOD: TableSelection.border(border?: BorderStyle, style?: Style | function) -> None
+METHOD: TableSelection.border(border?: BorderStyle, style?: Style | function[(Element) -> Element | str]) -> None
     Draw a border around the selection. border is a BorderStyle (default LIGHT). style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 
 
-METHOD: TableSelection.border_left(border?: BorderStyle, style?: Style | function) -> None
+METHOD: TableSelection.border_left(border?: BorderStyle, style?: Style | function[(Element) -> Element | str]) -> None
     Draw the left border of the selection. border is a BorderStyle (default LIGHT). style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 
 
-METHOD: TableSelection.border_right(border?: BorderStyle, style?: Style | function) -> None
+METHOD: TableSelection.border_right(border?: BorderStyle, style?: Style | function[(Element) -> Element | str]) -> None
     Draw the right border of the selection. border is a BorderStyle (default LIGHT). style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 
 
-METHOD: TableSelection.border_top(border?: BorderStyle, style?: Style | function) -> None
+METHOD: TableSelection.border_top(border?: BorderStyle, style?: Style | function[(Element) -> Element | str]) -> None
     Draw the top border of the selection. border is a BorderStyle (default LIGHT). style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 
 
-METHOD: TableSelection.border_bottom(border?: BorderStyle, style?: Style | function) -> None
+METHOD: TableSelection.border_bottom(border?: BorderStyle, style?: Style | function[(Element) -> Element | str]) -> None
     Draw the bottom border of the selection. border is a BorderStyle (default LIGHT). style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 
 
-METHOD: TableSelection.separator(border?: BorderStyle, style?: Style | function) -> None
+METHOD: TableSelection.separator(border?: BorderStyle, style?: Style | function[(Element) -> Element | str]) -> None
     Draw lines between the selected cells. border is a BorderStyle (default LIGHT). style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 
 
-METHOD: TableSelection.separator_vertical(border?: BorderStyle, style?: Style | function) -> None
+METHOD: TableSelection.separator_vertical(border?: BorderStyle, style?: Style | function[(Element) -> Element | str]) -> None
     Draw vertical lines between the selected cells. border is a BorderStyle (default LIGHT). style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 
 
-METHOD: TableSelection.separator_horizontal(border?: BorderStyle, style?: Style | function) -> None
+METHOD: TableSelection.separator_horizontal(border?: BorderStyle, style?: Style | function[(Element) -> Element | str]) -> None
     Draw horizontal lines between the selected cells. border is a BorderStyle (default LIGHT). style is a Style member (Style.BOLD, ...) or a function from Element to Element.
 
 ----------------------------------------------------------------------------
@@ -1010,7 +1010,7 @@ CONSTRUCTOR: Tui.Canvas(width: int, height: int) -> Canvas
     A blank canvas, width x height in dots.
 
 
-STATIC: Canvas.drawn_by(draw: function, width?: int, height?: int) -> Element
+STATIC: Canvas.drawn_by(draw: function[(Canvas) -> None], width?: int, height?: int) -> Element
     An element drawn by a function: draw(canvas) is called at every redraw with a blank Canvas of the room the element gets (or width x height dots), so the picture follows the size of the window.
 
 
@@ -1034,7 +1034,7 @@ METHOD: Canvas.height() -> int
     Height in dots.
 
 
-METHOD: Canvas.point(x: int, y: int, on?: bool, style?: Color | Palette | vector | list | Cell | dict) -> None
+METHOD: Canvas.point(x: int, y: int, on?: bool, style?: Color | Palette | vector[num] | list[num] | Cell | dict[str, Color | Palette | vector[num] | list[num] | str | bool]) -> None
     Set (default) or clear one dot.
 
 
@@ -1042,19 +1042,19 @@ METHOD: Canvas.point_toggle(x: int, y: int) -> None
     Flip one dot.
 
 
-METHOD: Canvas.point_line(x1: int, y1: int, x2: int, y2: int, style?: Color | Palette | vector | list | Cell | dict) -> None
+METHOD: Canvas.point_line(x1: int, y1: int, x2: int, y2: int, style?: Color | Palette | vector[num] | list[num] | Cell | dict[str, Color | Palette | vector[num] | list[num] | str | bool]) -> None
     A line of points.
 
 
-METHOD: Canvas.point_circle(x: int, y: int, radius: int, style?: Color | Palette | vector | list | Cell | dict, filled?: bool) -> None
+METHOD: Canvas.point_circle(x: int, y: int, radius: int, style?: Color | Palette | vector[num] | list[num] | Cell | dict[str, Color | Palette | vector[num] | list[num] | str | bool], filled?: bool) -> None
     A circle of points around (x, y); filled false (default) draws the outline.
 
 
-METHOD: Canvas.point_ellipse(x: int, y: int, radius_x: int, radius_y: int, style?: Color | Palette | vector | list | Cell | dict, filled?: bool) -> None
+METHOD: Canvas.point_ellipse(x: int, y: int, radius_x: int, radius_y: int, style?: Color | Palette | vector[num] | list[num] | Cell | dict[str, Color | Palette | vector[num] | list[num] | str | bool], filled?: bool) -> None
     An ellipse of points around (x, y).
 
 
-METHOD: Canvas.block(x: int, y: int, on?: bool, style?: Color | Palette | vector | list | Cell | dict) -> None
+METHOD: Canvas.block(x: int, y: int, on?: bool, style?: Color | Palette | vector[num] | list[num] | Cell | dict[str, Color | Palette | vector[num] | list[num] | str | bool]) -> None
     Set (default) or clear one block (half a cell high).
 
 
@@ -1062,27 +1062,27 @@ METHOD: Canvas.block_toggle(x: int, y: int) -> None
     Flip one block (half a cell high).
 
 
-METHOD: Canvas.block_line(x1: int, y1: int, x2: int, y2: int, style?: Color | Palette | vector | list | Cell | dict) -> None
+METHOD: Canvas.block_line(x1: int, y1: int, x2: int, y2: int, style?: Color | Palette | vector[num] | list[num] | Cell | dict[str, Color | Palette | vector[num] | list[num] | str | bool]) -> None
     A line of blocks.
 
 
-METHOD: Canvas.block_circle(x: int, y: int, radius: int, style?: Color | Palette | vector | list | Cell | dict, filled?: bool) -> None
+METHOD: Canvas.block_circle(x: int, y: int, radius: int, style?: Color | Palette | vector[num] | list[num] | Cell | dict[str, Color | Palette | vector[num] | list[num] | str | bool], filled?: bool) -> None
     A circle of blocks around (x, y); filled false (default) draws the outline.
 
 
-METHOD: Canvas.block_ellipse(x: int, y: int, radius_x: int, radius_y: int, style?: Color | Palette | vector | list | Cell | dict, filled?: bool) -> None
+METHOD: Canvas.block_ellipse(x: int, y: int, radius_x: int, radius_y: int, style?: Color | Palette | vector[num] | list[num] | Cell | dict[str, Color | Palette | vector[num] | list[num] | str | bool], filled?: bool) -> None
     An ellipse of blocks around (x, y).
 
 
-METHOD: Canvas.text(x: int, y: int, text: str, style?: Color | Palette | vector | list | Cell | dict) -> None
+METHOD: Canvas.text(x: int, y: int, text: str, style?: Color | Palette | vector[num] | list[num] | Cell | dict[str, Color | Palette | vector[num] | list[num] | str | bool]) -> None
     Write text; its first character is in the cell that holds dot (x, y).
 
 
-METHOD: Canvas.style(x: int, y: int, style: Color | Palette | vector | list | Cell | dict) -> None
+METHOD: Canvas.style(x: int, y: int, style: Color | Palette | vector[num] | list[num] | Cell | dict[str, Color | Palette | vector[num] | list[num] | str | bool]) -> None
     Change the look of the cell that holds dot (x, y) without changing what is drawn there.
 
 
-METHOD: Canvas.cell(x: int, y: int, cell: Cell | dict) -> None
+METHOD: Canvas.cell(x: int, y: int, cell: Cell | dict[str, Color | Palette | vector[num] | list[num] | str | bool]) -> None
     Put a whole cell (a Cell, or a dict of attributes with "character") at the cell that holds dot (x, y).
 
 
@@ -1170,7 +1170,7 @@ METHOD: Component.on_event(event: Event | Key | str) -> bool
     Give the component an event (an Event, a Key member, or a character), as if the user had made it. True when the component used it.
 
 
-METHOD: Component.styled(style: Style | function) -> Component
+METHOD: Component.styled(style: Style | function[(Element) -> Element | str]) -> Component
     The same component, drawn through a style: a Style member, or a function from Element to Element.
 
 
@@ -1286,7 +1286,7 @@ CLASS: Tui.Button
     A button; on_click() runs on Return or a mouse click. Owns a resource: released by close(), by `delete`, or when the last reference dies.
 
 
-CONSTRUCTOR: Tui.Button(label: str, on_click: function, options?: dict) -> Button
+CONSTRUCTOR: Tui.Button(label: str, on_click: function[() -> None], options?: dict, %style: ButtonStyle, %background: Color | Palette | vector[num] | list[num], %foreground: Color | Palette | vector[num] | list[num], %background_active: Color | Palette | vector[num] | list[num], %foreground_active: Color | Palette | vector[num] | list[num], %foreground_colors: list[Color | Palette | vector[num] | list[num]], %background_colors: list[Color | Palette | vector[num] | list[num]], %transform: function[(EntryState) -> Element | str]) -> Button
     A button. options: "style" (ButtonStyle: SIMPLE default, ASCII, BORDER, ANIMATED), for the animated style the colors "background", "foreground", "background_active", "foreground_active"; "foreground_colors" and "background_colors" ([inactive, active] colors, faded between); "transform" (a function that draws the button from an EntryState).
 
 
@@ -1302,7 +1302,7 @@ CLASS: Tui.Checkbox
     A box the user ticks with Space, Return or the mouse. Owns a resource: released by close(), by `delete`, or when the last reference dies.
 
 
-CONSTRUCTOR: Tui.Checkbox(label: str, checked?: bool, options?: dict) -> Checkbox
+CONSTRUCTOR: Tui.Checkbox(label: str, checked?: bool, options?: dict, %on_change: function[() -> None], %transform: function[(EntryState) -> Element | str]) -> Checkbox
     A checkbox. options: "on_change" (a function called after a change), "transform" (a function that draws it from an EntryState).
 
 
@@ -1326,7 +1326,7 @@ CLASS: Tui.Input
     A field the user types into. Owns a resource: released by close(), by `delete`, or when the last reference dies.
 
 
-CONSTRUCTOR: Tui.Input(text?: str, placeholder?: str, options?: dict) -> Input
+CONSTRUCTOR: Tui.Input(text?: str, placeholder?: str, options?: dict, %password: bool, %multiline: bool, %insert: bool, %on_change: function[() -> None], %on_enter: function[() -> None], %style: InputStyle, %transform: function[(InputState) -> Element | str]) -> Input
     A field. options: "password" (show stars), "multiline" (default true; false makes Return call on_enter only), "insert" (default true; false overtypes), "on_change", "on_enter" (functions), "style" (InputStyle: PLAIN default, SPACIOUS), "transform" (a function that draws the field from an InputState).
 
 
@@ -1366,7 +1366,7 @@ CLASS: Tui.Menu
     A list to pick one entry from with the arrow keys or the mouse. Owns a resource: released by close(), by `delete`, or when the last reference dies.
 
 
-CONSTRUCTOR: Tui.Menu(entries: list[str], selected?: int, options?: dict) -> Menu
+CONSTRUCTOR: Tui.Menu(entries: list[str], selected?: int, options?: dict, %style: MenuStyle, %on_change: function[() -> None], %on_enter: function[() -> None], %transform: function[(EntryState) -> Element | str], %direction: Direction, %prefix: function[() -> Element | str], %infix: function[() -> Element | str], %postfix: function[() -> Element | str], %foreground_colors: list[Color | Palette | vector[num] | list[num]], %background_colors: list[Color | Palette | vector[num] | list[num]], %underline: bool, %underline_color: Color | Palette | vector[num] | list[num], %underline_color_inactive: Color | Palette | vector[num] | list[num], %animation_seconds: num, %easing: Easing, %leader_easing: Easing, %follower_easing: Easing) -> Menu
     A menu. options: "style" (MenuStyle: VERTICAL default, HORIZONTAL, VERTICAL_ANIMATED, HORIZONTAL_ANIMATED, TOGGLE), "on_change" (the selection moved), "on_enter" (Return was pressed), "transform" (draws one entry from an EntryState), "direction" (Direction), "prefix", "infix", "postfix" (functions that return an Element put before the entries, between two entries, after them), "foreground_colors" and "background_colors" ([inactive, active], faded between), and the moving underline: "underline" (bool), "underline_color", "underline_color_inactive", "animation_seconds", "easing" (Easing), "leader_easing", "follower_easing" (Easing).
 
 
@@ -1390,7 +1390,7 @@ CLASS: Tui.MenuEntry
     One entry to put in a Vertical or Horizontal, for a menu built by hand (with separators or other components between the entries). Owns a resource: released by close(), by `delete`, or when the last reference dies.
 
 
-CONSTRUCTOR: Tui.MenuEntry(label: str, options?: dict) -> MenuEntry
+CONSTRUCTOR: Tui.MenuEntry(label: str, options?: dict, %transform: function[(EntryState) -> Element | str], %foreground_colors: list[Color | Palette | vector[num] | list[num]], %background_colors: list[Color | Palette | vector[num] | list[num]]) -> MenuEntry
     One entry. options: "transform" (draws it from an EntryState), "foreground_colors" and "background_colors" ([inactive, active]).
 
 
@@ -1406,7 +1406,7 @@ CLASS: Tui.Radiobox
     A list of round boxes, one of them marked. Owns a resource: released by close(), by `delete`, or when the last reference dies.
 
 
-CONSTRUCTOR: Tui.Radiobox(entries: list[str], selected?: int, options?: dict) -> Radiobox
+CONSTRUCTOR: Tui.Radiobox(entries: list[str], selected?: int, options?: dict, %on_change: function[() -> None], %transform: function[(EntryState) -> Element | str]) -> Radiobox
     A radio box. options: "on_change", "transform" (draws one entry from an EntryState).
 
 
@@ -1430,7 +1430,7 @@ CLASS: Tui.Dropdown
     A closed line showing the picked entry, which opens into a list. Owns a resource: released by close(), by `delete`, or when the last reference dies.
 
 
-CONSTRUCTOR: Tui.Dropdown(entries: list[str], selected?: int, options?: dict) -> Dropdown
+CONSTRUCTOR: Tui.Dropdown(entries: list[str], selected?: int, options?: dict, %on_change: function[() -> None], %open: bool, %transform: function[(bool, Element, Element) -> Element | str]) -> Dropdown
     A dropdown. options: "on_change", "open" (start open), "transform" (a function that draws it from (open, title Element, list Element)).
 
 
@@ -1486,7 +1486,7 @@ CLASS: Tui.Slider
     A bar the user moves with the arrow keys or the mouse. Owns a resource: released by close(), by `delete`, or when the last reference dies.
 
 
-CONSTRUCTOR: Tui.Slider(value: num, min: num, max: num, step?: num, options?: dict) -> Slider
+CONSTRUCTOR: Tui.Slider(value: num, min: num, max: num, step?: num, options?: dict, %direction: Direction, %color_active: Color | Palette | vector[num] | list[num], %color_inactive: Color | Palette | vector[num] | list[num], %on_change: function[() -> None]) -> Slider
     A slider. With int arguments the value is an int, else a float. step defaults to a 20th of the range. options: "direction" (Direction, default RIGHT), "color_active", "color_inactive", "on_change".
 
 
@@ -1502,7 +1502,7 @@ CLASS: Tui.ResizableSplit
     Two components with a divider the user drags with the mouse. Owns a resource: released by close(), by `delete`, or when the last reference dies.
 
 
-CONSTRUCTOR: Tui.ResizableSplit(main: Component, back: Component, side: Direction, size?: int, options?: dict) -> ResizableSplit
+CONSTRUCTOR: Tui.ResizableSplit(main: Component, back: Component, side: Direction, size?: int, options?: dict, %min: num, %max: num, %separator: function[() -> Element | str]) -> ResizableSplit
     main sits on side (Direction.LEFT, RIGHT, UP, DOWN) and is size cells big (default 20 across, 10 down). options: "min", "max" (limits of size), "separator" (a function that returns the divider Element).
 
 
@@ -1542,7 +1542,7 @@ CLASS: Tui.Maybe
     A component shown and active only while a condition holds. Owns a resource: released by close(), by `delete`, or when the last reference dies.
 
 
-CONSTRUCTOR: Tui.Maybe(child: Component, shown: bool | function) -> Maybe
+CONSTRUCTOR: Tui.Maybe(child: Component, shown: bool | function[() -> bool]) -> Maybe
     The child, shown and active only while shown is true. shown is a bool (change it with set_shown) or a function called at every draw.
 
 
@@ -1574,7 +1574,7 @@ CLASS: Tui.Hoverable
     A component that knows when the mouse is over it. Owns a resource: released by close(), by `delete`, or when the last reference dies.
 
 
-CONSTRUCTOR: Tui.Hoverable(child: Component, on_change?: function) -> Hoverable
+CONSTRUCTOR: Tui.Hoverable(child: Component, on_change?: function[(bool) -> None]) -> Hoverable
     The child, with knowledge of the mouse being over it: read it with is_hovered(), or get on_change(bool) at every change.
 
 
@@ -1586,7 +1586,7 @@ CLASS: Tui.FloatingWindow
     A window the user can drag and resize with the mouse; put several in a Stacked. Owns a resource: released by close(), by `delete`, or when the last reference dies.
 
 
-CONSTRUCTOR: Tui.FloatingWindow(inner: Component, options?: dict) -> FloatingWindow
+CONSTRUCTOR: Tui.FloatingWindow(inner: Component, options?: dict, %title: str, %left: num, %top: num, %width: num, %height: num, %resize_left: bool, %resize_right: bool, %resize_top: bool, %resize_down: bool, %render: function[(WindowState) -> Element | str]) -> FloatingWindow
     A window around inner. options: "title", "left", "top", "width", "height" (cells), "resize_left", "resize_right", "resize_top", "resize_down" (bools, default true), "render" (a function that draws it from a WindowState).
 
 
@@ -1598,11 +1598,11 @@ METHOD: FloatingWindow.set_title(text: str) -> None
     Change the title.
 
 
-METHOD: FloatingWindow.position() -> vector
+METHOD: FloatingWindow.position() -> vector[int]
     The <left, top> of the window.
 
 
-METHOD: FloatingWindow.size() -> vector
+METHOD: FloatingWindow.size() -> vector[int]
     The <width, height> of the window.
 
 
@@ -1614,7 +1614,7 @@ CLASS: Tui.Renderer
     A component drawn by a y-- function. Owns a resource: released by close(), by `delete`, or when the last reference dies.
 
 
-CONSTRUCTOR: Tui.Renderer(draw: function, child?: Component) -> Renderer
+CONSTRUCTOR: Tui.Renderer(draw: function[() -> Element | str] | function[(bool) -> Element | str], child?: Component) -> Renderer
     With a child: draw() returns the Element (usually built around child.render()), and the child gets the events. Without: draw(focused) returns the Element, and the component can take the focus.
 
 ----------------------------------------------------------------------------
@@ -1622,7 +1622,7 @@ CLASS: Tui.CatchEvent
     A component that looks at every event before its child does. Owns a resource: released by close(), by `delete`, or when the last reference dies.
 
 
-CONSTRUCTOR: Tui.CatchEvent(child: Component, handler: function) -> CatchEvent
+CONSTRUCTOR: Tui.CatchEvent(child: Component, handler: function[(Event) -> bool]) -> CatchEvent
     The child, with handler(event) asked first about every event: true means the event is used up, false passes it on to the child.
 
 ----------------------------------------------------------------------------
@@ -1630,7 +1630,7 @@ CLASS: Tui.Custom
     A component whose behaviour is written in y--. Owns a resource: released by close(), by `delete`, or when the last reference dies.
 
 
-CONSTRUCTOR: Tui.Custom(parts: dict) -> Custom
+CONSTRUCTOR: Tui.Custom(parts?: dict, %render: function[(bool) -> Element | str], %event: function[(Event) -> bool], %animation: function[(float) -> None], %focusable: bool, %children: list[Component]) -> Custom
     parts: "render" (a function (focused) that returns the Element), "event" (a function (event) that returns true when it used the event), "animation" (a function (seconds) called while an animation runs), "focusable" (default true), "children" (a list of components that get the events the event function leaves).
 
 ----------------------------------------------------------------------------
@@ -1702,7 +1702,7 @@ METHOD: App.exit() -> None
     End loop() (or make run_once return false) after the current event.
 
 
-METHOD: App.post(task: function) -> None
+METHOD: App.post(task: function[() -> None]) -> None
     Run task() on the program's thread inside the loop, after the current event; then redraw.
 
 
@@ -1730,7 +1730,7 @@ METHOD: App.force_handle_ctrl_z(on: bool) -> None
     true: Ctrl+Z suspends the program even when a component uses the key.
 
 
-METHOD: App.with_restored_io(task: function) -> None
+METHOD: App.with_restored_io(task: function[() -> None]) -> None
     Leave the interface, give the terminal back for task() (to run a shell or an editor, or to print), then return to the interface.
 
 
@@ -1738,7 +1738,7 @@ METHOD: App.selection() -> str
     The text the user selected with the mouse.
 
 
-METHOD: App.on_selection_change(handler: function) -> None
+METHOD: App.on_selection_change(handler: function[() -> None]) -> None
     Call handler() whenever the selected text changes.
 
 

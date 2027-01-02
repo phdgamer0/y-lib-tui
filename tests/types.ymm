@@ -1,0 +1,49 @@
+#mode=strict
+~ (a list literal of lists given straight to Table or GridBox is refused by the native backend: "list literal of type list[list[Tui.Component | Tui.Element | str]]"; a variable typed list[list[str]] is fine. GridBox(rows) with Elements is refused by the native backend too: "variable type list[list[Tui.Element]]"; results typed vector[int] -- size(), position(), fit_size(), rgb() -- are refused by the native backend: "library result of type vector[int]")
+~ full types and parameter names: options by `%name` with their real types, typed callbacks, styles, colors, sizes as vectors
+import Tui
+define function note(const s: str) -> None: { println("note", s) }
+define function paint(const e: Tui.Element) -> Tui.Element: { return e.bold() }
+define function entry_look(const st: Tui.EntryState) -> Tui.Element: { return Tui.Text(("> " if st.focused else "  ") + st.label) }
+define function main() -> None: {
+   let total := 0
+   let const bump := define lambda function<<@total>>() -> None: { total += 1 }
+   let const go := Tui.Button("go", bump, %style = Tui.ButtonStyle.ASCII, %transform = entry_look)
+   let const box := Tui.Checkbox("tick", true, %on_change = bump)
+   let const name := Tui.Input(%placeholder = "name", %password = false)
+   ~ (a list literal given straight to a list of colors is refused by the native backend: a variable is fine)
+   let const lit: list[int] = [Tui.Palette.RED, Tui.Palette.WHITE]
+   let const menu := Tui.Menu(["a", "b", "c"], %style = Tui.MenuStyle.HORIZONTAL, %on_change = bump, %underline = false, %animation_seconds = 0.5,
+                              %foreground_colors = lit)
+   let const radio := Tui.Radiobox(["x", "y"], 1, %transform = entry_look)
+   let const drop := Tui.Dropdown(["p", "q"], %open = true, %on_change = bump)
+   let const slide := Tui.Slider(5, 0, 10, %direction = Tui.Direction.RIGHT, %color_active = Tui.Palette.GREEN, %on_change = bump)
+   let const kids: list[Tui.Component] = [go, box, name, menu, radio, drop, slide]
+   let const col := Tui.Vertical(kids)
+   let const split := Tui.ResizableSplit(col, Tui.Button("b", bump), Tui.Direction.LEFT, %min = 5, %max = 30, %separator = define lambda function() -> Tui.Element: { return Tui.Text("|") })
+   let const win := Tui.FloatingWindow(split, %title = "w", %left = 1, %top = 1, %width = 40, %height = 12, %resize_left = false)
+   let const entry := Tui.MenuEntry("one", %foreground_colors = lit)
+   let const custom := Tui.Custom(%render = define lambda function(const focused: bool) -> Tui.Element: { return Tui.Text("custom") },
+                                  %event = define lambda function(const e: Tui.Event) -> bool: { return false }, %focusable = false)
+   let const _hover := Tui.Hoverable(go, define lambda function(const over: bool) -> None: { note(string(over)) })
+   let const _maybe := Tui.Maybe(go, define lambda function() -> bool: { return true })
+   let const rend := Tui.Renderer(define lambda function(const focused: bool) -> Tui.Element: { return Tui.Text("r") })
+   let const catcher := Tui.CatchEvent(rend, define lambda function(const e: Tui.Event) -> bool: { return e.key === Tui.Key.RETURN })
+   println(win.render().to_text(5, 1))
+   println(menu.render().to_text(20, 2))
+   println(catcher.on_event(Tui.Key.RETURN), custom.render().to_text(10, 1), entry.render().to_text(10, 1))
+   let const styled := Tui.Text("x").styled(paint)
+   println(styled.to_text(), Tui.Text("y").styled(Tui.Style.BOLD).to_text())
+   let const pretty := Tui.Text("z").color([10, 20, 30]).bgcolor(Tui.Palette.BLUE).border(Tui.BorderStyle.DOUBLE, Tui.Color(1, 2, 3))
+   println(pretty.to_text())
+   let const sel := Tui.Text("s").selection_style({"bold": true, "color": Tui.Palette.RED})
+   println(sel.to_text())
+   let const rows: list[list[str]] = [["a", "b"], ["c", "d"]]
+   println(Tui.Table(rows).to_element().to_text())
+   let const graph := Tui.Graph(define lambda function(const w: int, const h: int) -> list[int]: { return [1, 2, 3] })
+   println(graph.to_text(3, 3))
+   let const _gradient := Tui.Gradient(lit, %angle = 45.0)
+   let const screen := Tui.Text("s").to_screen(3, 1)
+   screen.set_cell(0, 0, {"bold": true})
+   println(total)
+}

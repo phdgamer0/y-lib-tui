@@ -208,7 +208,7 @@ void registerDom(Module &m) {
 			throw ValueError("Tui.Spinner: style and frame must not be negative", a.line, a.col);
 		return new Element(spinner((int)a.i(0), (size_t)a.i(1)));
 	});
-	sub("Graph", "A filled graph.").ctor({{"points", "function"}}, "points(width, height) is called when the graph is drawn and returns a list of width ints, each from 0 to height.", [](Args &a) -> void * {
+	sub("Graph", "A filled graph.").ctor({{"points", "function[(int, int) -> list[int]]"}}, "points(width, height) is called when the graph is drawn and returns a list of width ints, each from 0 to height.", [](Args &a) -> void * {
 		Value f = a.v(0);
 		return new Element(graph([f](int w, int h) {
 			std::vector<int> out;
@@ -235,7 +235,7 @@ void registerDom(Module &m) {
 	sub("Flexbox", "Children laid out like a CSS flexbox.").ctor({{"children", LIST}, {"config?", "FlexConfig"}}, "The children laid out like a CSS flexbox, as the FlexConfig says (default: a wrapping row).", [](Args &a) -> void * {
 		return new Element(flexbox(elementsOf(a.v(0), "Tui.Flexbox", a.line, a.col), a.has(1) ? flexConfig(a.v(1), a.line, a.col) : FlexboxConfig()));
 	});
-	sub("GridBox", "A grid of elements.").ctor({{"rows", "list[list]"}}, "A grid: a list of rows, each a list of elements. Columns line up.", [](Args &a) -> void * {
+	sub("GridBox", "A grid of elements.").ctor({{"rows", "list[list[" T_ELEMENT "]]"}}, "A grid: a list of rows, each a list of elements. Columns line up.", [](Args &a) -> void * {
 		std::vector<Elements> rows;
 		for (const auto &r : static_cast<ListObject *>(a.v(0).ref.get())->elements)
 			rows.push_back(elementsOf(r, "Tui.GridBox", a.line, a.col));
@@ -340,7 +340,7 @@ void registerDom(Module &m) {
 	E.method("selection_color", {{"color", T_COLOR}}, "Element", "Text color of the part the user selects with the mouse.", [self](Args &a) { return wrapElement(self(a) | selectionColor(colorOf(a.v(0), "Tui.Element.selection_color", a.line, a.col))); });
 	E.method("selection_foreground_color", {{"color", T_COLOR}}, "Element", "Text color of selected text.", [self](Args &a) { return wrapElement(self(a) | selectionForegroundColor(colorOf(a.v(0), "Tui.Element.selection_foreground_color", a.line, a.col))); });
 	E.method("selection_background_color", {{"color", T_COLOR}}, "Element", "Background color of selected text.", [self](Args &a) { return wrapElement(self(a) | selectionBackgroundColor(colorOf(a.v(0), "Tui.Element.selection_background_color", a.line, a.col))); });
-	E.method("selection_style", {{"style", "Cell | dict | Color | Palette | vector | list"}}, "Element", "The look of selected text: a Cell, or a dict of the attributes to change.", [self](Args &a) { return wrapElement(self(a) | selectionStyle(stylizerOf(a.v(0), "Tui.Element.selection_style", a.line, a.col))); });
+	E.method("selection_style", {{"style", T_CELLSTYLE}}, "Element", "The look of selected text: a Cell, or a dict of the attributes to change.", [self](Args &a) { return wrapElement(self(a) | selectionStyle(stylizerOf(a.v(0), "Tui.Element.selection_style", a.line, a.col))); });
 	E.method("styled", {{"style", T_STYLE}}, "Element", "Apply a style: a Style member, or a function from Element to Element.", [self](Args &a) {
 		Element e = decoratorOf(a.v(0), "Tui.Element.styled", a.line, a.col)(self(a));
 		raisePending();
@@ -348,7 +348,7 @@ void registerDom(Module &m) {
 	});
 
 	// ---- looking at an element
-	E.method("fit_size", {}, "vector", "The <width, height> the element asks for, at most the terminal's.", [self](Args &a) {
+	E.method("fit_size", {}, "vector[int]", "The <width, height> the element asks for, at most the terminal's.", [self](Args &a) {
 		Element e = self(a);
 		Dimensions d = Dimension::Fit(e);
 		return Value::Vector({Value::Int(d.dimx), Value::Int(d.dimy)});

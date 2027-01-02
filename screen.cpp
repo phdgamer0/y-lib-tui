@@ -414,7 +414,7 @@ void registerScreen(Module &m) {
 	C.method("blend", {{"over", T_COLOR}}, "Color", "over laid on this color, using over's alpha.", [](Args &a) {
 		return wrapColor(Color::Blend(toColor(colorVOf(a.all[0], "Tui.Color", a.line, a.col)), colorOf(a.v(0), "Tui.Color.blend", a.line, a.col)));
 	});
-	C.method("rgb", {}, "vector", "The color as <red, green, blue> (a palette color as FTXUI's table has it; the default color is <0, 0, 0>).", [](Args &a) {
+	C.method("rgb", {}, "vector[int]", "The color as <red, green, blue> (a palette color as FTXUI's table has it; the default color is <0, 0, 0>).", [](Args &a) {
 		int r, g, b;
 		rgbOf(colorVOf(a.all[0], "Tui.Color", a.line, a.col), r, g, b);
 		return Value::Vector({Value::Int(r), Value::Int(g), Value::Int(b)});
@@ -440,7 +440,7 @@ void registerScreen(Module &m) {
 	Class &G = m.cls("Gradient", "A color that changes along a line, for Element.color and Element.bgcolor.");
 	gradientClass = &G;
 	G.resource([](void *p) { delete static_cast<LinearGradient *>(p); });
-	G.ctor({{"colors?", "list"}, {"angle?", "float"}}, "A gradient through the given colors, evenly spread. angle in degrees: 0 goes left to right, 90 top to bottom.", [](Args &a) -> void * {
+	G.ctor({{"colors?", "list[" T_COLOR "]"}, {"angle?", "float"}}, "A gradient through the given colors, evenly spread. angle in degrees: 0 goes left to right, 90 top to bottom.", [](Args &a) -> void * {
 		auto *g = new LinearGradient();
 		std::unique_ptr<LinearGradient> hold(g);
 		if (a.has(1))
@@ -477,7 +477,7 @@ void registerScreen(Module &m) {
 	});
 	S.method("width", {}, "int", "Number of columns.", [](Args &a) { return Value::Int(a.handle<Screen>()->dimx()); });
 	S.method("height", {}, "int", "Number of rows.", [](Args &a) { return Value::Int(a.handle<Screen>()->dimy()); });
-	S.method("size", {}, "vector", "<width, height> in cells.", [](Args &a) { return ivec2(a.handle<Screen>()->dimx(), a.handle<Screen>()->dimy()); });
+	S.method("size", {}, "vector[int]", "<width, height> in cells.", [](Args &a) { return ivec2(a.handle<Screen>()->dimx(), a.handle<Screen>()->dimy()); });
 	S.method("text", {}, "str", "The cells as plain text, one line per row.", [](Args &a) { return Value::String(plainText(*a.handle<Screen>())); });
 	S.method("to_ansi", {}, "str", "The cells as text with color and style codes.", [](Args &a) { return Value::String(a.handle<Screen>()->ToString()); });
 	S.method("show", {}, "None", "Print the cells on the terminal.", [](Args &a) {
@@ -502,13 +502,13 @@ void registerScreen(Module &m) {
 		const Cell &c = s->CellAt((int)a.i(0), (int)a.i(1));
 		return cellValue(c, s->Hyperlink(c.hyperlink));
 	});
-	S.method("set_cell", {{"x", "int"}, {"y", "int"}, {"style", "Cell | dict | Color | Palette | vector | list"}}, "None", "Change one cell: a Cell replaces it, a dict changes the attributes it names, a color sets the text color.", [inside](Args &a) {
+	S.method("set_cell", {{"x", "int"}, {"y", "int"}, {"style", T_CELLSTYLE}}, "None", "Change one cell: a Cell replaces it, a dict changes the attributes it names, a color sets the text color.", [inside](Args &a) {
 		auto *s = a.handle<Screen>();
 		inside(a, s, "Tui.Screen.set_cell");
 		stylizerOf(a.v(2), "Tui.Screen.set_cell", a.line, a.col)(s->CellAt((int)a.i(0), (int)a.i(1)));
 		return Value::None();
 	});
-	S.method("cursor_position", {}, "vector", "Where the terminal's cursor goes when this screen is printed, as <x, y>.", [](Args &a) { return ivec2(a.handle<Screen>()->cursor().x, a.handle<Screen>()->cursor().y); });
+	S.method("cursor_position", {}, "vector[int]", "Where the terminal's cursor goes when this screen is printed, as <x, y>.", [](Args &a) { return ivec2(a.handle<Screen>()->cursor().x, a.handle<Screen>()->cursor().y); });
 	S.method("cursor_shape", {}, "int", "The cursor's CursorShape (HIDDEN until set_cursor).", [](Args &a) { return Value::Int(a.handle<Screen>()->cursor().shape); });
 	S.method("set_cursor", {{"x", "int"}, {"y", "int"}, {"shape", "CursorShape"}}, "None", "Put the terminal's cursor at a cell, in a shape.", [inside](Args &a) {
 		auto *s = a.handle<Screen>();
@@ -520,7 +520,7 @@ void registerScreen(Module &m) {
 
 	// ---- Terminal facts
 	Class &T = m.cls("Terminal", "Facts about the terminal and settings of how things are drawn. Used through the class: Terminal.size().");
-	T.staticFn("size", {}, "vector", "The terminal's <width, height> in cells.", [](Args &) {
+	T.staticFn("size", {}, "vector[int]", "The terminal's <width, height> in cells.", [](Args &) {
 		Dimensions d = Terminal::Size();
 		return ivec2(d.dimx, d.dimy);
 	});

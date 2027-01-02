@@ -15,9 +15,11 @@ extern std::unique_ptr<ymmlib::Caller> callFn;
 
 // the types written in kit signatures
 #define T_ELEMENT "Element | Component | str"
-#define T_COLOR "Color | Palette | vector | list"
-#define T_STYLE "Style | function"
-#define T_CELLSTYLE "Color | Palette | vector | list | Cell | dict"
+#define T_COLOR "Color | Palette | vector[num] | list[num]"
+#define T_SHOWN "Element | str" // what a function that draws gives back (anything else is left out: the code looks)
+#define T_STYLE "Style | function[(Element) -> " T_SHOWN "]"
+#define T_CELLSTYLE T_COLOR " | Cell | dict[str, " T_COLOR " | str | bool]"
+#define T_ACTION "function[() -> None]"
 
 Value wrapElement(ftxui::Element e);
 // the element, which keeps the component alive: FTXUI's component elements point into the component

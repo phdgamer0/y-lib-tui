@@ -70,7 +70,8 @@ lower case). `Event.mouse` takes modifiers as separate arguments: `Event.mouse(3
   `strikethrough`, `automerge`).
 - Sizes come back as built-in vectors: `Terminal.size()`, `screen.size()`, `element.fit_size()`, `window.position()`.
 - Components with many options take a dict with snake_case keys and enum values:
-  `Tui.Menu(["a", "b"], 0, {"style": Tui.MenuStyle.HORIZONTAL, "on_change": f})`. A key nobody asked for, or a value of the
+  `Tui.Menu(["a", "b"], 0, {"style": Tui.MenuStyle.HORIZONTAL, "on_change": f})`, or by name: `Tui.Menu(["a", "b"], %style = Tui.MenuStyle.HORIZONTAL, %on_change = f)`
+  (strict programs check every option's type). A key nobody asked for, or a value of the
   wrong kind, raises an error that names the key.
 - Every wrong call raises a y-- error (a wrong type, a missing `None`, an index outside a list, a table, a canvas
   coordinate beyond +-100000); nothing crashes.

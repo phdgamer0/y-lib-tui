@@ -350,7 +350,7 @@ void registerComponents(Module &m) {
 	// ---- widgets
 	Class &Bt = sub("Button", "A button; on_click() runs on Return or a mouse click.");
 	Class *btp = &Bt;
-	Bt.ctor({{"label", "str"}, {"on_click", "function"}, {"options?", "dict"}}, "A button. options: \"style\" (ButtonStyle: SIMPLE default, ASCII, BORDER, ANIMATED), for the animated style the colors \"background\", \"foreground\", \"background_active\", \"foreground_active\"; \"foreground_colors\" and \"background_colors\" ([inactive, active] colors, faded between); \"transform\" (a function that draws the button from an EntryState).", [btp](Args &a) -> void * {
+	Bt.ctor({{"label", "str"}, {"on_click", T_ACTION}, {"options?", "dict"}, {"%style", "ButtonStyle"}, {"%background", T_COLOR}, {"%foreground", T_COLOR}, {"%background_active", T_COLOR}, {"%foreground_active", T_COLOR}, {"%foreground_colors", "list[" T_COLOR "]"}, {"%background_colors", "list[" T_COLOR "]"}, {"%transform", "function[(EntryState) -> " T_SHOWN "]"}}, "A button. options: \"style\" (ButtonStyle: SIMPLE default, ASCII, BORDER, ANIMATED), for the animated style the colors \"background\", \"foreground\", \"background_active\", \"foreground_active\"; \"foreground_colors\" and \"background_colors\" ([inactive, active] colors, faded between); \"transform\" (a function that draws the button from an EntryState).", [btp](Args &a) -> void * {
 		Opts o(a, 2, "Tui.Button");
 		HolderP h = holder(btp);
 		h->st->label = a.s(0);
@@ -372,7 +372,7 @@ void registerComponents(Module &m) {
 	});
 	Class &Cb = sub("Checkbox", "A box the user ticks with Space, Return or the mouse.");
 	Class *cbp = &Cb;
-	Cb.ctor({{"label", "str"}, {"checked?", "bool"}, {"options?", "dict"}}, "A checkbox. options: \"on_change\" (a function called after a change), \"transform\" (a function that draws it from an EntryState).", [cbp](Args &a) -> void * {
+	Cb.ctor({{"label", "str"}, {"checked?", "bool"}, {"options?", "dict"}, {"%on_change", T_ACTION}, {"%transform", "function[(EntryState) -> " T_SHOWN "]"}}, "A checkbox. options: \"on_change\" (a function called after a change), \"transform\" (a function that draws it from an EntryState).", [cbp](Args &a) -> void * {
 		Opts o(a, 2, "Tui.Checkbox");
 		HolderP h = holder(cbp);
 		h->st->label = a.s(0);
@@ -390,7 +390,7 @@ void registerComponents(Module &m) {
 	});
 	Class &In = sub("Input", "A field the user types into.");
 	Class *inp = &In;
-	In.ctor({{"text?", "str"}, {"placeholder?", "str"}, {"options?", "dict"}}, "A field. options: \"password\" (show stars), \"multiline\" (default true; false makes Return call on_enter only), \"insert\" (default true; false overtypes), \"on_change\", \"on_enter\" (functions), \"style\" (InputStyle: PLAIN default, SPACIOUS), \"transform\" (a function that draws the field from an InputState).", [inp](Args &a) -> void * {
+	In.ctor({{"text?", "str"}, {"placeholder?", "str"}, {"options?", "dict"}, {"%password", "bool"}, {"%multiline", "bool"}, {"%insert", "bool"}, {"%on_change", T_ACTION}, {"%on_enter", T_ACTION}, {"%style", "InputStyle"}, {"%transform", "function[(InputState) -> " T_SHOWN "]"}}, "A field. options: \"password\" (show stars), \"multiline\" (default true; false makes Return call on_enter only), \"insert\" (default true; false overtypes), \"on_change\", \"on_enter\" (functions), \"style\" (InputStyle: PLAIN default, SPACIOUS), \"transform\" (a function that draws the field from an InputState).", [inp](Args &a) -> void * {
 		Opts o(a, 2, "Tui.Input");
 		HolderP h = holder(inp);
 		State *st = h->st.get();
@@ -441,7 +441,7 @@ void registerComponents(Module &m) {
 	};
 	Class &Mn = sub("Menu", "A list to pick one entry from with the arrow keys or the mouse.");
 	Class *mnp = &Mn;
-	Mn.ctor({{"entries", "list[str]"}, {"selected?", "int"}, {"options?", "dict"}}, "A menu. options: \"style\" (MenuStyle: VERTICAL default, HORIZONTAL, VERTICAL_ANIMATED, HORIZONTAL_ANIMATED, TOGGLE), \"on_change\" (the selection moved), \"on_enter\" (Return was pressed), \"transform\" (draws one entry from an EntryState), \"direction\" (Direction), \"prefix\", \"infix\", \"postfix\" (functions that return an Element put before the entries, between two entries, after them), \"foreground_colors\" and \"background_colors\" ([inactive, active], faded between), and the moving underline: \"underline\" (bool), \"underline_color\", \"underline_color_inactive\", \"animation_seconds\", \"easing\" (Easing), \"leader_easing\", \"follower_easing\" (Easing).", [mnp, listArgs, listOptions](Args &a) -> void * {
+	Mn.ctor({{"entries", "list[str]"}, {"selected?", "int"}, {"options?", "dict"}, {"%style", "MenuStyle"}, {"%on_change", T_ACTION}, {"%on_enter", T_ACTION}, {"%transform", "function[(EntryState) -> " T_SHOWN "]"}, {"%direction", "Direction"}, {"%prefix", "function[() -> " T_SHOWN "]"}, {"%infix", "function[() -> " T_SHOWN "]"}, {"%postfix", "function[() -> " T_SHOWN "]"}, {"%foreground_colors", "list[" T_COLOR "]"}, {"%background_colors", "list[" T_COLOR "]"}, {"%underline", "bool"}, {"%underline_color", T_COLOR}, {"%underline_color_inactive", T_COLOR}, {"%animation_seconds", "num"}, {"%easing", "Easing"}, {"%leader_easing", "Easing"}, {"%follower_easing", "Easing"}}, "A menu. options: \"style\" (MenuStyle: VERTICAL default, HORIZONTAL, VERTICAL_ANIMATED, HORIZONTAL_ANIMATED, TOGGLE), \"on_change\" (the selection moved), \"on_enter\" (Return was pressed), \"transform\" (draws one entry from an EntryState), \"direction\" (Direction), \"prefix\", \"infix\", \"postfix\" (functions that return an Element put before the entries, between two entries, after them), \"foreground_colors\" and \"background_colors\" ([inactive, active], faded between), and the moving underline: \"underline\" (bool), \"underline_color\", \"underline_color_inactive\", \"animation_seconds\", \"easing\" (Easing), \"leader_easing\", \"follower_easing\" (Easing).", [mnp, listArgs, listOptions](Args &a) -> void * {
 		Opts o(a, 2, "Tui.Menu");
 		HolderP h = holder(mnp);
 		State *st = h->st.get();
@@ -485,7 +485,7 @@ void registerComponents(Module &m) {
 	});
 	Class &Me = sub("MenuEntry", "One entry to put in a Vertical or Horizontal, for a menu built by hand (with separators or other components between the entries).");
 	Class *mep = &Me;
-	Me.ctor({{"label", "str"}, {"options?", "dict"}}, "One entry. options: \"transform\" (draws it from an EntryState), \"foreground_colors\" and \"background_colors\" ([inactive, active]).", [mep](Args &a) -> void * {
+	Me.ctor({{"label", "str"}, {"options?", "dict"}, {"%transform", "function[(EntryState) -> " T_SHOWN "]"}, {"%foreground_colors", "list[" T_COLOR "]"}, {"%background_colors", "list[" T_COLOR "]"}}, "One entry. options: \"transform\" (draws it from an EntryState), \"foreground_colors\" and \"background_colors\" ([inactive, active]).", [mep](Args &a) -> void * {
 		Opts o(a, 1, "Tui.MenuEntry");
 		HolderP h = holder(mep);
 		h->st->label = a.s(0);
@@ -500,7 +500,7 @@ void registerComponents(Module &m) {
 	});
 	Class &Rb = sub("Radiobox", "A list of round boxes, one of them marked.");
 	Class *rbp = &Rb;
-	Rb.ctor({{"entries", "list[str]"}, {"selected?", "int"}, {"options?", "dict"}}, "A radio box. options: \"on_change\", \"transform\" (draws one entry from an EntryState).", [rbp, listArgs, listOptions](Args &a) -> void * {
+	Rb.ctor({{"entries", "list[str]"}, {"selected?", "int"}, {"options?", "dict"}, {"%on_change", T_ACTION}, {"%transform", "function[(EntryState) -> " T_SHOWN "]"}}, "A radio box. options: \"on_change\", \"transform\" (draws one entry from an EntryState).", [rbp, listArgs, listOptions](Args &a) -> void * {
 		Opts o(a, 2, "Tui.Radiobox");
 		HolderP h = holder(rbp);
 		State *st = h->st.get();
@@ -515,7 +515,7 @@ void registerComponents(Module &m) {
 	});
 	Class &Dd = sub("Dropdown", "A closed line showing the picked entry, which opens into a list.");
 	Class *ddp = &Dd;
-	Dd.ctor({{"entries", "list[str]"}, {"selected?", "int"}, {"options?", "dict"}}, "A dropdown. options: \"on_change\", \"open\" (start open), \"transform\" (a function that draws it from (open, title Element, list Element)).", [ddp, listArgs](Args &a) -> void * {
+	Dd.ctor({{"entries", "list[str]"}, {"selected?", "int"}, {"options?", "dict"}, {"%on_change", T_ACTION}, {"%open", "bool"}, {"%transform", "function[(bool, Element, Element) -> " T_SHOWN "]"}}, "A dropdown. options: \"on_change\", \"open\" (start open), \"transform\" (a function that draws it from (open, title Element, list Element)).", [ddp, listArgs](Args &a) -> void * {
 		Opts o(a, 2, "Tui.Dropdown");
 		HolderP h = holder(ddp);
 		State *st = h->st.get();
@@ -550,7 +550,7 @@ void registerComponents(Module &m) {
 	});
 	Class &Sl = sub("Slider", "A bar the user moves with the arrow keys or the mouse.");
 	Class *slp = &Sl;
-	Sl.ctor({{"value", "num"}, {"min", "num"}, {"max", "num"}, {"step?", "num"}, {"options?", "dict"}}, "A slider. With int arguments the value is an int, else a float. step defaults to a 20th of the range. options: \"direction\" (Direction, default RIGHT), \"color_active\", \"color_inactive\", \"on_change\".", [slp](Args &a) -> void * {
+	Sl.ctor({{"value", "num"}, {"min", "num"}, {"max", "num"}, {"step?", "num"}, {"options?", "dict"}, {"%direction", "Direction"}, {"%color_active", T_COLOR}, {"%color_inactive", T_COLOR}, {"%on_change", T_ACTION}}, "A slider. With int arguments the value is an int, else a float. step defaults to a 20th of the range. options: \"direction\" (Direction, default RIGHT), \"color_active\", \"color_inactive\", \"on_change\".", [slp](Args &a) -> void * {
 		Opts o(a, 4, "Tui.Slider");
 		HolderP h = holder(slp);
 		State *st = h->st.get();
@@ -606,7 +606,7 @@ void registerComponents(Module &m) {
 	});
 	Class &Rs = sub("ResizableSplit", "Two components with a divider the user drags with the mouse.");
 	Class *rsp = &Rs;
-	Rs.ctor({{"main", "Component"}, {"back", "Component"}, {"side", "Direction"}, {"size?", "int"}, {"options?", "dict"}}, "main sits on side (Direction.LEFT, RIGHT, UP, DOWN) and is size cells big (default 20 across, 10 down). options: \"min\", \"max\" (limits of size), \"separator\" (a function that returns the divider Element).", [rsp](Args &a) -> void * {
+	Rs.ctor({{"main", "Component"}, {"back", "Component"}, {"side", "Direction"}, {"size?", "int"}, {"options?", "dict"}, {"%min", "num"}, {"%max", "num"}, {"%separator", "function[() -> " T_SHOWN "]"}}, "main sits on side (Direction.LEFT, RIGHT, UP, DOWN) and is size cells big (default 20 across, 10 down). options: \"min\", \"max\" (limits of size), \"separator\" (a function that returns the divider Element).", [rsp](Args &a) -> void * {
 		Opts o(a, 4, "Tui.ResizableSplit");
 		HolderP h = holder(rsp);
 		State *st = h->st.get();
@@ -645,7 +645,7 @@ void registerComponents(Module &m) {
 	});
 	Class &My = sub("Maybe", "A component shown and active only while a condition holds.");
 	Class *myp = &My;
-	My.ctor({{"child", "Component"}, {"shown", "bool | function"}}, "The child, shown and active only while shown is true. shown is a bool (change it with set_shown) or a function called at every draw.", [myp](Args &a) -> void * {
+	My.ctor({{"child", "Component"}, {"shown", "bool | function[() -> bool]"}}, "The child, shown and active only while shown is true. shown is a bool (change it with set_shown) or a function called at every draw.", [myp](Args &a) -> void * {
 		HolderP h = holder(myp);
 		Component child = componentOf(a.v(0), "Tui.Maybe", a.line, a.col);
 		if (a.v(1).type == ValueType::BOOL) {
@@ -668,7 +668,7 @@ void registerComponents(Module &m) {
 	});
 	Class &Hv = sub("Hoverable", "A component that knows when the mouse is over it.");
 	Class *hvp = &Hv;
-	Hv.ctor({{"child", "Component"}, {"on_change?", "function"}}, "The child, with knowledge of the mouse being over it: read it with is_hovered(), or get on_change(bool) at every change.", [hvp](Args &a) -> void * {
+	Hv.ctor({{"child", "Component"}, {"on_change?", "function[(bool) -> None]"}}, "The child, with knowledge of the mouse being over it: read it with is_hovered(), or get on_change(bool) at every change.", [hvp](Args &a) -> void * {
 		HolderP h = holder(hvp);
 		Component child = componentOf(a.v(0), "Tui.Hoverable", a.line, a.col);
 		std::shared_ptr<State> st = h->st;
@@ -682,7 +682,7 @@ void registerComponents(Module &m) {
 	});
 	Class &Fw = sub("FloatingWindow", "A window the user can drag and resize with the mouse; put several in a Stacked.");
 	Class *fwp = &Fw;
-	Fw.ctor({{"inner", "Component"}, {"options?", "dict"}}, "A window around inner. options: \"title\", \"left\", \"top\", \"width\", \"height\" (cells), \"resize_left\", \"resize_right\", \"resize_top\", \"resize_down\" (bools, default true), \"render\" (a function that draws it from a WindowState).", [fwp](Args &a) -> void * {
+	Fw.ctor({{"inner", "Component"}, {"options?", "dict"}, {"%title", "str"}, {"%left", "num"}, {"%top", "num"}, {"%width", "num"}, {"%height", "num"}, {"%resize_left", "bool"}, {"%resize_right", "bool"}, {"%resize_top", "bool"}, {"%resize_down", "bool"}, {"%render", "function[(WindowState) -> " T_SHOWN "]"}}, "A window around inner. options: \"title\", \"left\", \"top\", \"width\", \"height\" (cells), \"resize_left\", \"resize_right\", \"resize_top\", \"resize_down\" (bools, default true), \"render\" (a function that draws it from a WindowState).", [fwp](Args &a) -> void * {
 		Opts o(a, 1, "Tui.FloatingWindow");
 		HolderP h = holder(fwp);
 		State *st = h->st.get();
@@ -722,7 +722,7 @@ void registerComponents(Module &m) {
 		opt.height = &st->height;
 		return finish(h, Window(opt));
 	});
-	sub("Renderer", "A component drawn by a y-- function.").ctor({{"draw", "function"}, {"child?", "Component"}}, "With a child: draw() returns the Element (usually built around child.render()), and the child gets the events. Without: draw(focused) returns the Element, and the component can take the focus.", [](Args &a) -> void * {
+	sub("Renderer", "A component drawn by a y-- function.").ctor({{"draw", "function[() -> " T_SHOWN "] | function[(bool) -> " T_SHOWN "]"}, {"child?", "Component"}}, "With a child: draw() returns the Element (usually built around child.render()), and the child gets the events. Without: draw(focused) returns the Element, and the component can take the focus.", [](Args &a) -> void * {
 		Value f = a.v(0);
 		if (a.has(1))
 			return new Component(Renderer(componentOf(a.v(1), "Tui.Renderer", a.line, a.col), [f]() -> Element {
@@ -734,14 +734,14 @@ void registerComponents(Module &m) {
 			return isInstanceOf(r, "Element") || r.type == ValueType::STRING ? elementOf(r, "draw", 0, 0) : text("");
 		}));
 	});
-	sub("CatchEvent", "A component that looks at every event before its child does.").ctor({{"child", "Component"}, {"handler", "function"}}, "The child, with handler(event) asked first about every event: true means the event is used up, false passes it on to the child.", [](Args &a) -> void * {
+	sub("CatchEvent", "A component that looks at every event before its child does.").ctor({{"child", "Component"}, {"handler", "function[(Event) -> bool]"}}, "The child, with handler(event) asked first about every event: true means the event is used up, false passes it on to the child.", [](Args &a) -> void * {
 		Value f = a.v(1);
 		return new Component(CatchEvent(componentOf(a.v(0), "Tui.CatchEvent", a.line, a.col), [f](Event e) {
 			Value r = safeCall(f, {wrapEvent(e)});
 			return r.type == ValueType::BOOL && r.asBool();
 		}));
 	});
-	sub("Custom", "A component whose behaviour is written in y--.").ctor({{"parts", "dict"}}, "parts: \"render\" (a function (focused) that returns the Element), \"event\" (a function (event) that returns true when it used the event), \"animation\" (a function (seconds) called while an animation runs), \"focusable\" (default true), \"children\" (a list of components that get the events the event function leaves).", [](Args &a) -> void * {
+	sub("Custom", "A component whose behaviour is written in y--.").ctor({{"parts?", "dict"}, {"%render", "function[(bool) -> " T_SHOWN "]"}, {"%event", "function[(Event) -> bool]"}, {"%animation", "function[(float) -> None]"}, {"%focusable", "bool"}, {"%children", "list[Component]"}}, "parts: \"render\" (a function (focused) that returns the Element), \"event\" (a function (event) that returns true when it used the event), \"animation\" (a function (seconds) called while an animation runs), \"focusable\" (default true), \"children\" (a list of components that get the events the event function leaves).", [](Args &a) -> void * {
 		Opts o(a, 0, "Tui.Custom");
 		auto cst = std::make_shared<Custom>();
 		cst->hasRender = o.fnc("render", cst->render);
@@ -939,8 +939,8 @@ void registerComponents(Module &m) {
 		stateOf(a)->size = (int)a.i(0);
 		return Value::None();
 	});
-	Fw.method("position", {}, "vector", "The <left, top> of the window.", [](Args &a) { return Value::Vector({Value::Int(stateOf(a)->left), Value::Int(stateOf(a)->top)}); });
-	Fw.method("size", {}, "vector", "The <width, height> of the window.", [](Args &a) { return Value::Vector({Value::Int(stateOf(a)->width), Value::Int(stateOf(a)->height)}); });
+	Fw.method("position", {}, "vector[int]", "The <left, top> of the window.", [](Args &a) { return Value::Vector({Value::Int(stateOf(a)->left), Value::Int(stateOf(a)->top)}); });
+	Fw.method("size", {}, "vector[int]", "The <width, height> of the window.", [](Args &a) { return Value::Vector({Value::Int(stateOf(a)->width), Value::Int(stateOf(a)->height)}); });
 	Fw.method("set_geometry", {{"left", "int"}, {"top", "int"}, {"width", "int"}, {"height", "int"}}, "None", "Move and resize the window.", [](Args &a) {
 		State *st = stateOf(a);
 		small(a, 0, 4, "Tui.FloatingWindow.set_geometry");

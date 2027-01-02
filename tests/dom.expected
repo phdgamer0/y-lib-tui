@@ -125,10 +125,10 @@ false [91m
 [38;2;255;0;0m 3
 Tui.Text: argument 1 'text' must be str, got int
 Tui.HBox: argument 1 'children' must be list[Element | Component | str], got list
-Tui.Element.color: argument 1 'color' must be Color | Palette | vector | list | Gradient, got str
+Tui.Element.color: argument 1 'color' must be Color | Palette | vector[num] | list[num] | Gradient, got str
 Tui.Element.color: a color given as a vector or list needs 3 or 4 numbers (red, green, blue, alpha), got 2
 Tui.Element.color: the numbers of a color must be ints from 0 to 255
-Tui.Element.color: argument 1 'color' must be Color | Palette | vector | list | Gradient, got int
+Tui.Element.color: argument 1 'color' must be Color | Palette | vector[num] | list[num] | Gradient, got int
 Tui.Element.border: argument 1 'style' must be BorderStyle | Cell, got str
 Tui.Element.border: argument 1 'style' must be BorderStyle | Cell, got int
 Tui.Color: red must be from 0 to 255, got 300
@@ -139,8 +139,8 @@ Tui.Gauge: argument 2 'direction' must be Direction, got str
 Tui.FlexConfig: argument 1 'direction' must be FlexDirection, got int
 Tui.Flexbox: argument 2 'config' must be FlexConfig, got int
 Tui.Flexbox: FlexConfig.gap_x must be an int from 0 to 10000
-Tui.Element.styled: argument 1 'style' must be Style | function, got str
-Tui.Element.styled: argument 1 'style' must be Style | function, got int
+Tui.Element.styled: argument 1 'style' must be Style | function[(Element) -> Element | str], got str
+Tui.Element.styled: argument 1 'style' must be Style | function[(Element) -> Element | str], got int
 Tui.Element.to_screen: width and height must be from 0 to 2000, and at most 1000000 cells together
 Tui.Screen.cell: cell (9, 9) is outside the 1 x 1 screen
 Tui.Screen: width and height must be from 1 to 2000, and at most 1000000 cells together
@@ -150,7 +150,7 @@ Tui.Terminal.set_fallback_size: width and height must be at least 1
 Tui.Element is a base class: make a Text, HBox, VBox, Gauge, ... instead
 Tui.Component is a base class: make a Button, Input, Vertical, Renderer, ... instead
 Tui.Element.focus_cursor: shape must not be HIDDEN
-Tui.Cell: argument 2 'color' must be Color | Palette | vector | list, got str
+Tui.Cell: argument 2 'color' must be Color | Palette | vector[num] | list[num], got str
 Tui.Screen.set_cell: bad style entry "sparkle" (use "color", "bgcolor", "character": str, and the bools "bold", "dim", "italic", "inverted", "underlined", "underlined_double", "blink", "strikethrough", "automerge")
 Tui.Screen.set_cell: Cell.bold must be a bool, got int
 Tui.Element.flex_factor: the factors must not be negative

@@ -13,13 +13,13 @@ true false true true true true
 ╰─┸─╯
 true true
 Tui.TableSelection.border: argument 1 'border' must be BorderStyle, got int
-Tui.TableSelection.decorate: argument 1 'style' must be Style | function, got int
-Tui.TableSelection.decorate: argument 1 'style' must be Style | function, got str
+Tui.TableSelection.decorate: argument 1 'style' must be Style | function[(Element) -> Element | str], got int
+Tui.TableSelection.decorate: argument 1 'style' must be Style | function[(Element) -> Element | str], got str
 Tui.TableSelection.decorate_alternate_row: every must be at least 1
-Tui.Table: expected an Element or a str, got int
+Tui.Table: argument 1 'rows' must be list[list[Element | Component | str]], got list
 Tui.Table: a table needs at least one row with one cell
 Tui.Table: a table needs at least one row with one cell
-Tui.Table: argument 1 'rows' must be list[list], got list
+Tui.Table: argument 1 'rows' must be list[list[Element | Component | str]], got list
 Tui.Table.select_cell: column 3 is outside the table (3 columns; negative counts from the end)
 Tui.Table.select_row: row 4 is outside the table (4 rows; negative counts from the end)
 Tui.Table.select_row: row -5 is outside the table (4 rows; negative counts from the end)
@@ -45,7 +45,7 @@ true true
  │AB│
  └──┘
 Tui.Canvas: width and height must be from 1 to 8000
-Tui.Canvas.point_circle: argument 4 'style' must be Color | Palette | vector | list | Cell | dict, got str
+Tui.Canvas.point_circle: argument 4 'style' must be Color | Palette | vector[num] | list[num] | Cell | dict[str, Color | Palette | vector[num] | list[num] | str | bool], got str
 Tui.Canvas.circle: radius must not be negative
 Tui.Canvas.ellipse: radii must not be negative
 Tui.Canvas.line: coordinates and sizes must be within -100000 and 100000, got 99999999

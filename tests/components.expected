@@ -191,7 +191,7 @@ Tui.Event.special: raw must not be empty
 Tui.Button: option "style" must be a ButtonStyle member, got str
 Tui.Button: option "style" must be a ButtonStyle member, got int
 Tui.Button: unknown option "colour" (use style, background, foreground, background_active, foreground_active, foreground_colors, background_colors, transform)
-Tui.Button: argument 2 'on_click' must be function, got int
+Tui.Button: argument 2 'on_click' must be function[() -> None], got int
 Tui.Input: option "on_change" must be a function
 Tui.Vertical: argument 1 'children' must be list[Component], got list
 Tui.Vertical: selected 3 out of range (0 children)
