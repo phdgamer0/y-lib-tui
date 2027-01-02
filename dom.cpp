@@ -247,6 +247,7 @@ void registerDom(Module &m) {
 
 	Class &F = m.cls("FlexConfig", "How a Flexbox lays out its children. Fields, which you may change: direction (FlexDirection), wrap (FlexWrap), justify (Justify), align_items (AlignItems), align_content (AlignContent), gap_x and gap_y (ints).");
 	flexConfigClass = &F;
+	for (const char *p : {"direction", "wrap", "justify", "align_items", "align_content", "gap_x", "gap_y"}) F.property(p, "int", "");
 	F.ctor({{"direction?", "FlexDirection"}, {"wrap?", "FlexWrap"}, {"justify?", "Justify"}, {"align_items?", "AlignItems"}, {"align_content?", "AlignContent"}, {"gap_x?", "int"}, {"gap_y?", "int"}}, "A configuration; the defaults are a row that wraps, packed at the start, without gaps.", [](Args &a) -> void * {
 		if ((a.has(5) && (a.i(5) < 0 || a.i(5) > 10000)) || (a.has(6) && (a.i(6) < 0 || a.i(6) > 10000)))
 			throw ValueError("Tui.FlexConfig: gap_x and gap_y must be from 0 to 10000", a.line, a.col);

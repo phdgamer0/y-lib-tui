@@ -327,6 +327,8 @@ void registerScreen(Module &m) {
 	// ---- Cell
 	Class &L = m.cls("Cell", "One character cell of a Screen: its character, colors and attributes. All of them are fields, which you may change. A cell given where a style is asked replaces the whole cell; a dict {\"bold\": true, ...} changes only what it names (keys: color, bgcolor, character, bold, dim, italic, inverted, underlined, underlined_double, blink, strikethrough, automerge).");
 	cellClass = &L;
+	for (const char *p : {"character", "link"}) L.property(p, "str", "");
+	for (const char *p : BOOL_FIELDS) L.property(p, "bool", "");
 	L.ctor({{"character?", "str"}, {"color?", T_COLOR}, {"bgcolor?", T_COLOR}}, "A cell showing the character (default none) in the colors (default: the terminal's own). Fields: character, color, bgcolor, bold, dim, italic, inverted, underlined, underlined_double, blink, strikethrough, automerge (bools), link (str, set only on cells read from a Screen).", [](Args &a) -> void * {
 		auto &f = a.self()->fields;
 		f["character"] = Value::String(a.has(0) ? a.s(0) : "");
@@ -430,6 +432,8 @@ void registerScreen(Module &m) {
 
 	Class &I = m.cls("ColorInfo", "What FTXUI knows about a palette color. Fields: name, index, index16 (the nearest of the 16 basic colors), red, green, blue, hue, saturation, value.");
 	colorInfoClass = &I;
+	I.property("name", "str", "");
+	for (const char *p : {"index", "index16", "red", "green", "blue", "hue", "saturation", "value"}) I.property(p, "int", "");
 	I.method("__to_string__", {}, "str", "ColorInfo(name)", [](Args &a) { return Value::String("ColorInfo(" + fieldOf(a.all[0], "name").asString() + ")"); });
 
 	// ---- Gradient
@@ -552,4 +556,6 @@ void registerScreen(Module &m) {
 		return Value::List(out);
 	});
 	terminalInfoClass = &m.cls("TerminalInfo", "What the terminal said about itself once an App started (App.terminal_info). Fields: name, version, emulator, emulator_version, capabilities (list of str).");
+	for (const char *p : {"name", "emulator", "emulator_version"}) terminalInfoClass->property(p, "str", "");
+	terminalInfoClass->property("version", "int", "");
 }

@@ -1,0 +1,25 @@
+#mode=strict
+~ the fields of events, cells, colors and states have their types in a strict program
+import Tui
+define function told(const e: Tui.Event) -> str: {
+   if e.kind === Tui.EventKind.CHARACTER: { return "typed " + e.character }
+   if e.key === Tui.Key.RETURN: { return "return" }
+   return f"other {e.x + e.y} {e.shift or e.meta}"
+}
+define function main() -> None: {
+   println(told(Tui.Event("x")), told(Tui.Event(Tui.Key.RETURN)), told(Tui.Event(Tui.Key.ARROW_UP)))
+   let const info := Tui.Color.palette_info(196)
+   println(info.name, info.red + info.green + info.blue, info.index)
+   let cell := Tui.Cell("a")
+   cell.bold = true
+   cell.character = "b"
+   println(cell.character, cell.bold and not cell.dim)
+   let flex := Tui.FlexConfig()
+   flex.gap_x = flex.gap_y + 2
+   flex.direction = Tui.FlexDirection.COLUMN
+   println(flex.gap_x, flex.direction === Tui.FlexDirection.COLUMN)
+   let const draw := define lambda function(const s: Tui.EntryState) -> Tui.Element: { return Tui.Text(s.label + (" on" if s.state else " off")) }
+   let const box := Tui.Checkbox("ok", false, {"transform": draw})
+   box.on_event(Tui.Key.RETURN)
+   println(box.render().to_text(8, 1))
+}

@@ -261,6 +261,9 @@ struct Anim { // an Animator with the float it drives
 void registerComponents(Module &m) {
 	Class &Ev = m.cls("Event", "A key press or a mouse action. Fields (read them, changing them does nothing): kind (EventKind), key (a Key member, NONE for a typed character or a mouse event), character (the typed character, else \"\"), raw (the bytes the terminal sent), and for a mouse event x, y, button (MouseButton), motion (MouseMotion), shift, meta, control.");
 	eventClass = &Ev;
+	for (const char *p : {"kind", "key", "x", "y", "button", "motion"}) Ev.property(p, "int", "");
+	for (const char *p : {"character", "raw"}) Ev.property(p, "str", "");
+	for (const char *p : {"shift", "meta", "control"}) Ev.property(p, "bool", "");
 	Ev.resource([](void *p) { delete static_cast<Event *>(p); });
 	Ev.ctor({{"key", "Key | str"}}, "The event of a key: a Key member (Key.RETURN, Key.ARROW_UP, Key.CTRL_C, ...), or a str of one character (\"a\", \"é\").", [](Args &a) -> void * {
 		Event e = eventOf(a.v(0), "Tui.Event", a.line, a.col);
@@ -299,6 +302,12 @@ void registerComponents(Module &m) {
 	entryStateClass = &m.cls("EntryState", "What a transform function of a Button, Checkbox, Menu or Radiobox gets to draw one entry. Fields: label (str), state (bool: ticked, selected), active (bool), focused (bool), index (int, -1 when there is none).");
 	inputStateClass = &m.cls("InputState", "What the transform function of an Input gets to draw it. Fields: element (the Element FTXUI drew), hovered, focused, is_placeholder (bools).");
 	windowStateClass = &m.cls("WindowState", "What the render function of a FloatingWindow gets to draw it. Fields: inner (Element), title (str), active, drag, resize, hover_left, hover_right, hover_top, hover_down (bools).");
+	entryStateClass->property("label", "str", "").property("index", "int", "");
+	for (const char *p : {"state", "active", "focused"}) entryStateClass->property(p, "bool", "");
+	inputStateClass->property("element", "Element", "");
+	for (const char *p : {"hovered", "focused", "is_placeholder"}) inputStateClass->property(p, "bool", "");
+	windowStateClass->property("inner", "Element", "").property("title", "str", "");
+	for (const char *p : {"active", "drag", "resize", "hover_left", "hover_right", "hover_top", "hover_down"}) windowStateClass->property(p, "bool", "");
 
 	Class &C = m.cls("Component", "Something the user can act on: it draws itself and reacts to events. It is the base of Button, Input, Menu, Vertical and the other classes that make one. A component made here owns its value; read and change it with the methods of its class (text for an Input, checked for a Checkbox, selected for a Menu, value for a Slider, ...).");
 	componentClass = &C;
